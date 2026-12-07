@@ -114,6 +114,13 @@ a.choice{text-decoration:none}
 .me-row span{color:var(--ash)}.me-row select{background:#000;color:var(--bone);border:1px solid #fff3;border-radius:10px;padding:6px 8px;font:inherit;font-size:14px;max-width:60%}
 .me-row em{font-style:normal;text-align:left}
 .me-actions{display:grid;gap:10px;margin-top:18px}
+
+.video{position:relative;cursor:pointer;border-radius:16px;overflow:hidden;background:#111;margin-top:20px}
+.video img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.pbtn{position:absolute;top:calc(50% - 40px);left:calc(50% - 30px);width:60px;height:60px;border-radius:50%;background:#5FB2F7e6;color:#000;display:grid;place-items:center;font-size:24px;padding-inline-start:4px}
+.video.playing{aspect-ratio:9/16;max-height:78svh;cursor:default}.video.playing iframe{width:100%;height:100%;border:0}
+.album{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scroll-snap-type:x mandatory}
+.album img{flex:0 0 46%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;scroll-snap-align:start}
 </style></head><body>
 <header class="top">
   <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
@@ -129,7 +136,8 @@ let hist=[], cur='gate';
 const st=JSON.parse(localStorage.getItem('skb_stats')||'{"backs":0,"jumps":0,"paths":[],"visits":0}');st.visits++;saveStats();
 function saveStats(){localStorage.setItem('skb_stats',JSON.stringify(st))}
 const yt=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const vid=(id,label,url)=>`<a class="video" href="${url||'https://youtu.be/'+id}" target="_blank" rel="noopener"><img src="${yt(id)}" alt="${label}" onerror="this.src='img/pads.jpg'"><span class="play">▶ ${label}</span></a>`;
+const vid=(id,label,url)=>`<div class="video" data-yt="${id}" onclick="playIn(this)" role="button" tabindex="0" aria-label="לנגן: ${label}"><img src="${yt(id)}" alt="${label}" onerror="this.src='img/pads.jpg'"><span class="pbtn">▶</span><span class="play">${label} · מתנגן כאן</span></div>`;
+function playIn(el){const id=el.dataset.yt;el.outerHTML=`<div class="video playing"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="סרטון"></iframe></div>`}
 const proof=(q,who,img,link)=>`<div class="proof${img?' face':''}">${img?`<img src="img/${img}" alt="${who}">`:''}<div>${q}<cite>${who}${link?` · <a class="tlink" href="${link}" target="_blank" rel="noopener">לראות אותו מספר ▶</a>`:''}</cite></div></div>`;
 const facts=a=>`<ul class="facts">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const D=id=>`https://drive.google.com/file/d/${id}/view`;
@@ -142,9 +150,9 @@ const P={
 beginner:{
   s1:{bg:'huddle.jpg',h:'אף פעם לא עלית לזירה.',l:['ובכל זאת אתה פה. האגרוף התאילנדי ותאילנד מתגלגלים לך בראש כבר זמן מה, ומשהו עוצר אותך לפני הצעד הראשון.','גם אני הגעתי למחנה האימונים הראשון שלי בתאילנד בלי ניסיון.']},
   qs:[
-   ['pace','אני אעמוד בשני אימונים ביום?','"שני אימונים ביום? אני אגמר אחרי יומיים."',()=>facts(['מתאמנים פעמיים ביום, שעתיים כל אימון, וכל אחד עובד לפי הרמה שלו.','מתאמנים 6 ימים בשבוע. ביום אחד אין אימונים, ויוצאים להפלגה באיים.','המכון מקבל אנשים מכל הרמות, ממתחילים מאפס ועד לוחמים.'])+vid('DsdElerFOc4','רון: "שני אימונים ביום? אגמר אחרי יומיים"','https://youtube.com/shorts/DsdElerFOc4')],
+   ['pace','אני אעמוד בשני אימונים ביום?','"שני אימונים ביום? אני אגמר אחרי יומיים."',()=>`<p class="lead">ככה כמעט כל מי שמגיע מאפס מרגיש לפני. בפועל, היום הראשון מתחיל בשיעור פרטי, והמאמן קובע את הקצב לפי מה שהוא רואה. אף אחד לא מושך אותך לקצב של מישהו אחר.</p>`+facts(['מתאמנים פעמיים ביום, שעתיים כל אימון, וכל אחד עובד לפי הרמה שלו.','מתאמנים 6 ימים בשבוע. ביום אחד אין אימונים, ויוצאים להפלגה באיים.','המכון מקבל אנשים מכל הרמות, ממתחילים מאפס ועד לוחמים.'])+vid('DsdElerFOc4','רון: "שני אימונים ביום? אגמר אחרי יומיים"','https://youtube.com/shorts/DsdElerFOc4')],
    ['weak','אני אהיה הכי חלש שם?','"כולם שם יהיו ברמה אחרת ממני."',()=>`<p class="lead">חלק גדול מהקבוצה מגיע בלי ניסיון, והמאמנים עובדים עם כל אחד לפי הרמה שלו.</p>`+proof('"לומדים ומשתפרים באגרוף תאילנדי (וזה לא משנה באיזה רמה אתם מגיעים, היה לנו מהכל בקבוצה)"','ביקורת בגוגל')+vid('A3CXdZ9RP8M','משי הגיעה מאפס','https://youtube.com/shorts/A3CXdZ9RP8M')],
-   ['alone','מה אם אני מגיע לבד?','"אני לא מכיר שם אף אחד."',()=>ALONE()]],
+   ['alone','מה אם אני מגיע לבד?','"אני לא מכיר שם אף אחד."',()=>`<p class="lead">רוב מי שמגיע אלינו מגיע לבד. עד הערב הראשון כבר יש לך עם מי לאכול.</p>`+ALONE()]],
   pot:{h:'מאיפה אתה יוצא, ולאן אפשר להגיע.',l:'מי שמגיע בלי ניסיון לא חוזר מתאילנד לוחם. הוא חוזר יודע לעמוד, לזוז ולזרוק מכה נכון, ועם הגוף שעבד בשבילו עשרה ימים.',pr:()=>proof('"השיגרה אינטנסיבית ובחיים לא הייתי עומד בה אם הייתי טס לבד"','ביקורת בגוגל')},
   first:'בוקר ראשון. אתה יוצא מהחדר, המכון במרחק הליכה, ומישהו מהקבוצה כבר מחכה בחוץ. באימון הראשון אף אחד לא מצפה ממך לדעת משהו.'
 },
@@ -160,7 +168,7 @@ trainee:{
 released:{
   s1:{bg:'islands.jpg',h:'השתחררת. וכל העולם פתוח.',l:['אחרי שנים של מסגרת, בא לך משהו אחר. לא עוד טרק ולא עוד מסיבה, אלא משהו שתחזור ממנו חזק יותר.']},
   qs:[
-   ['alone','מה אם אני מגיע לבד?','"אני לא מכיר שם אף אחד."',()=>ALONE()],
+   ['alone','מה אם אני מגיע לבד?','"אני לא מכיר שם אף אחד."',()=>`<p class="lead">רוב מי שמגיע אלינו מגיע לבד. עד הערב הראשון כבר יש לך עם מי לאכול.</p>`+ALONE()],
    ['zero','ואם אף פעם לא התאמנתי?','"אני לא יודע אפילו לעמוד נכון."',()=>`<p class="lead">חלק גדול מהקבוצה מגיע בלי ניסיון, והמאמנים עובדים לפי הרמה של כל אחד.</p>`+vid('A3CXdZ9RP8M','משי הגיעה מאפס','https://youtube.com/shorts/A3CXdZ9RP8M')],
    ['worth','זה שווה את הכסף של אחרי הצבא?','"זה הרבה כסף בשבילי עכשיו."',()=>`<p class="lead">9,000 ₪ לא כולל טיסה, וזה כולל ליווי, שני אימונים ביום, חדר משלך ואטרקציות. יש גם אפשרויות מימון, ועליהן מדברים בשיחת ההתאמה.</p>`]],
   pot:{h:'מהמסגרת, למשהו שבחרת לבד.',l:'אחרי השחרור רוב האנשים מחפשים איפה לנוח. מי שמגיע אלינו מחפש איפה לזוז, וחוזר עם חבר\'ה חדשים ועם הגוף בכושר.',pr:()=>proof('"לא מרגישים לבד אף פעם וזה טוב"','נדב, טיול 11')},
@@ -175,7 +183,7 @@ returning:{
   pot:{h:'מהפעם הראשונה, לפעם שבאת בשבילה.',l:'בפעם הראשונה לומדים איפה המכון. בפעם השנייה באים עם יעד: טכניקה, ספארינג, או קרב בתיאום מראש.',pr:()=>vid('StkqFOrWGpA','מיכאל: "הניסיון מהפעם הקודמת לא יעזור"')},
   first:'הפעם אתה כבר יודע את הדרך למכון. ההבדל: הפעם אתה יודע גם מה אתה בא לתקן.'
 }};
-const ALONE=()=>facts(['רוב מי שמגיע אלינו מגיע לבד.','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה בארץ.','ואן פרטי מחכה בשדה.','קבוצה של עד 16 ישראלים: מתאמנים, אוכלים ויוצאים ביחד.','לא צריך אנגלית. הליווי בעברית, כולל תרגום באימונים.'])+vid('kPMbgdmw2o8','עידן: "מה אם משהו ישתבש ואהיה לבד"');
+const ALONE=()=>facts(['טסים יחד עם הקבוצה.','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה בארץ.','ואן פרטי מחכה בשדה.','קבוצה של עד 16 ישראלים: מתאמנים, אוכלים ויוצאים ביחד.','לא צריך אנגלית. הליווי בעברית, כולל תרגום באימונים.'])+vid('kPMbgdmw2o8','עידן: "מה אם משהו ישתבש ואהיה לבד"');
 const GOALS={improve:['להשתפר באמת באגרוף','t'],thai:['לראות את תאילנד מבפנים','h'],reset:['לנקות את הראש','h'],people:['להכיר אנשים חדשים','t']};
 
 // ---------- המסכים ----------
@@ -221,12 +229,12 @@ ta:{stage:3,render:()=>{S.seen.t=1;const v={good:`<h2>אז בוא נשתמש ב�
   build:`<h2>לא צריך להגיע בכושר. מגיעים כדי להיכנס לכושר.</h2>`+facts(['המאמנים עובדים לפי הרמה של כל אחד.','מתאמנים 6 ימים בשבוע, ויום אחד בלי אימונים, עם הפלגה באיים.','לפני הטיול יש מפגש הכנה בארץ.']),
   inj:`<h2>על זה כדאי לדבר לפני שמחליטים.</h2><p class="lead">כל פציעה שונה, ואני לא מבטיח לך כלום כאן באתר. בשיחת ההתאמה ספר לי מה עובר עליך, ונבדוק ביחד מראש אם ואיך זה מתאים.</p>`+facts(['ההשתתפות מותנית בביטוח נסיעות אקסטרים שכולל חילוץ והטסה.'])}[S.fit];
   const first=S.goal==='people'?'group':(S.fit==='inj'?'':'gym');
-  return `<p class="round-tag">${STAGES[3]} · האימונים</p>${v}`+order([card('gym','gym_group.jpg','שני אימונים ביום, בסינבי','מכון קרבות ותיק עם מאמנים תאילנדים שחיים את זה מגיל אפס.',['1-KzrJ2EAFyRp1SmepJuXUbVxUSJBAARh','קליפ: אימון כריות']),card('group','group.jpg','קבוצה של עד 16 ישראלים','קמים ביחד לאימון, אוכלים ביחד, יוצאים ביחד. ליווי בעברית מרגע הזמנת הכרטיס.'),card('photo','pads.jpg','חוזרים עם תמונות שלך בזירה','צילומים באימונים ובפעילויות, בלי לבקש מאף אחד לצלם. וגם ערכת לוחם במתנה.')],first)},
+  return `<p class="round-tag">${STAGES[3]} · האימונים</p>${v}`+order([card('gym','gym_group.jpg','שני אימונים ביום, בסינבי','מכון קרבות ותיק עם מאמנים תאילנדים שחיים את זה מגיל אפס. כל אימון בנוי מחימום, צל ושקים, ועבודה על כריות מול מאמן תאילנדי. מי שמוכן לזה נכנס גם לקלינץ\' ולספארינג.'),card('group','group.jpg','קבוצה של עד 16 ישראלים','קמים ביחד לאימון, אוכלים ביחד, יוצאים ביחד. ליווי בעברית מרגע הזמנת הכרטיס.'),card('photo','pads.jpg','חוזרים עם תמונות שלך בזירה','צילומים באימונים ובפעילויות, בלי לבקש מאף אחד לצלם. וגם ערכת לוחם במתנה.')],first)},
   btns:()=>[S.seen.h?B('ראיתי מספיק. מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1):B('ועכשיו: המלון והיום־יום','מה תקבל: איפה ישנים ומה עושים אחרי האימון','hq',1),B('אני כבר רוצה להירשם','מה תקבל: הרשמה, או קודם שיחה קצרה איתי','s6')],save:1},
 hq:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · המלון והיום־יום</p><h2>אחרי יום של שני אימונים, מה הכי בא לך?</h2>`,
   btns:()=>[B('מקלחת, שקט ומיטה','',()=>{S.eve='rest';go('ha')}),B('בריכה עם החבר\'ה','',()=>{S.eve='pool';go('ha')}),B('לצאת לראות את פוקט','',()=>{S.eve='out';go('ha')})]},
 ha:{stage:3,render:()=>{S.seen.h=1;const h={rest:'יש לך חדר משלך.',pool:'הבריכה כבר מחכה.',out:'פוקט מחכה גם מחוץ לזירה.'}[S.eve];
-  return `<p class="round-tag">${STAGES[3]} · המלון והיום־יום</p><h2>${h}</h2>`+order([card('rest','room.jpg','חדר משלך, במרחק הליכה מהמכון','מזגן, מקלחת חמה, טלוויזיה, וייפיי ומקרר. ארוחת הבוקר כלולה.',['1TDYsMY_d4kylH_plCj6AEqD7AYTTjH8E','קליפ: סיור בחדר']),card('pool','pool.jpg','בריכה ומסעדה בתוך המלון','שייק, מתנפח והקבוצה, בין אימון הבוקר לאימון הערב.',['1gtikVuPQJZv4j_Xlt9LHOK5W8hPtTk47','קליפ: הבריכה']),card('out','islands.jpg','איים, טרקטורונים, אומגות וערב קרבות','יום הפלגה בלי אימונים, שווקים בערב וערב קרבות לייב. וכשרוצים לחגוג, פאטונג במרחק נסיעה.',['1WfRz-B27dpAtKoFo0jOXZTEvAo1of-z7','קליפ: הסירה ליום האיים'])],S.eve)},
+  return `<p class="round-tag">${STAGES[3]} · המלון והיום־יום</p><h2>${h}</h2>`+order([card('rest','room.jpg','חדר משלך, במרחק הליכה מהמכון','מזגן, מקלחת חמה, טלוויזיה, וייפיי ומקרר. ארוחת הבוקר כלולה. אחרי יום של שני אימונים, יש לאן לחזור.').replace('</p>','</p>'+album(['hotelbg.jpg','food.jpg','pool.jpg'])),card('pool','pool.jpg','בריכה ומסעדה בתוך המלון','בין אימון הבוקר לאימון של אחר הצהריים: שייק ביד, מתנפח, כדור במים, והקבוצה שכבר מרגישה כמו חבר\'ה.'),card('out','islands.jpg','איים, טרקטורונים, אומגות וערב קרבות','יום הפלגה בלי אימונים, שווקים בערב וערב קרבות לייב מקרוב. וכשרוצים לחגוג, פאטונג במרחק נסיעה.').replace('</p>','</p>'+album(['atv.jpg','zipline.jpg','wat_group.jpg']))],S.eve)},
   btns:()=>[S.seen.t?B('ראיתי מספיק. מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1):B('ועכשיו: האימונים והקבוצה','מה תקבל: איך נראה יום אימונים, לפי הכושר שלך','tq',1),B('אני כבר רוצה להירשם','מה תקבל: הרשמה, או קודם שיחה קצרה איתי','s6')],save:1},
 s4z:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]}</p><h2>את שני הצדדים כבר ראית.</h2>`,btns:()=>[B('מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1)]},
 s5:{stage:4,bg:()=>'hotelbg.jpg',render:()=>{const g={improve:'על הבעיטה שתצא לך אחרי עשרה ימים, ועל מי שמסתכל עליה מהצד.',thai:'על תאילנד מבפנים, עם מי שכבר מכיר אותה, בלי לסדר כלום לבד.',reset:'על עשרה ימים שבהם הראש עסוק רק בדבר אחד.',people:'על קבוצה שמתחילה כזרים ונגמרת בחבר\'ה.'}[S.goal||'improve'];
@@ -236,6 +244,7 @@ s6:{stage:5,render:()=>`<p class="round-tag">${STAGES[5]}</p><h2>הפעמון מ
   btns:()=>[B('להתחיל הרשמה','מה תיתן: שם וטלפון. דמי הרישום (1,000 ₪) הם חלק מהמחיר',()=>alert0(),1),B('קודם שיחה של רבע שעה עם עדן','מה תקבל: שיחת התאמה בטלפון או בווידאו. זו לא שיחת מכירה',()=>alert0())],
   extra:()=>`<p class="lead" style="font-size:16px;color:var(--ash)">הטיול הבא מתבשל ומחכה לכם. יוצאים כמה פעמים בשנה.</p>`}
 };
+const album=a=>`<div class="album">${a.map(i=>`<img src="img/${i}" alt="" loading="lazy">`).join('')}</div>`;
 function order(cards,first){if(first){const i=cards.findIndex(c=>c.includes(`data-k="${first}"`));if(i>0)cards.unshift(cards.splice(i,1)[0]);cards[0]=cards[0].replace('class="perk"','class="perk mine"')}return `<div class="perks">${cards.join('')}</div>`}
 function alert0(){side('demo')}
 
