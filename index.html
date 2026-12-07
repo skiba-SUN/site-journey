@@ -1,15 +1,9 @@
 <!doctype html>
-<!-- מוקאפ ארכיטקטורה (7.12.2026): מסע בחירות, מוטיב "העלייה לזירה", 5 סיבובים.
-     מסלול מלא: דמות "אף פעם לא התאמנתי". שאר הדמויות: שלד בלבד.
-     טקסטים חדשים = טיוטה לאישור עדן. עובדות מה-CRM (לשונית מידע, 7.12). ציטוטים: ביקורות גוגל שכבר באתר. -->
-<html lang="he" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<!-- מוקאפ המסע v2 (7.12.2026): מנוע מסכים, 6 שלבים עם שמות, חזרה, 4 מסלולים עם המשך משלהם. טקסטים: טיוטה לאישור עדן. עובדות: CRM מידע. -->
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מחנה אימונים בתאילנד | סקיבה ארטס · מוקאפ מסע</title>
+<title>מחנה אימונים בתאילנד | סקיבה ארטס · מוקאפ</title>
 <link rel="stylesheet" href="_shared/site.css">
 <style>
 body{overflow-x:hidden}
@@ -96,394 +90,144 @@ a.choice{text-decoration:none}
 .perk.mine{outline:2px solid var(--tchelet)}.perk.mine .foryou{display:block}
 .rec{display:none;font-size:12px;font-weight:800;background:#000;color:var(--tchelet);border-radius:999px;padding:2px 8px;margin-inline-end:8px;vertical-align:middle}
 .choice.isrec .rec{display:inline-block}#splitBtns .choice:not(.isrec){background:#ffffff0d;color:var(--bone);border-color:#ECE8E033}#splitBtns .choice:not(.isrec) small{color:var(--ash)}
-</style>
-</head>
-<body>
 
+.navbar{position:fixed;top:64px;inset-inline:0;z-index:49;background:#000e;backdrop-filter:blur(8px);border-bottom:1px solid #fff1;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px var(--gut)}
+#stages{display:flex;gap:6px;flex:1;min-width:0}
+.stg{flex:1;min-width:0;background:none;border:0;color:#666;font:inherit;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;cursor:default}
+.stg i{display:block;width:100%;height:5px;border-radius:3px;background:#333}
+.stg span{white-space:normal;line-height:1.15;text-align:center;font-size:11px}
+.stg.done{color:var(--tchelet);cursor:pointer}.stg.done i{background:var(--tchelet)}
+.stg.now{color:var(--bone)}.stg.now i{background:linear-gradient(90deg,var(--tchelet),#333)}
+#backbtn{align-self:flex-start;background:#ffffff12;border:1px solid #fff3;color:var(--bone);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.scene{padding-top:170px}
+.choice small{margin-top:3px}
+</style></head><body>
 <header class="top">
-  <a class="logo" href="#" onclick="go(0);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
-  <div class="rounds" aria-label="התקדמות במסע"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <a class="btn quick" href="#" onclick="go(5);return false">כמה ומתי</a>
+  <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
+  <a class="btn quick" href="#" onclick="if(!S.path)S.path='beginner';go('s5');return false" style="margin-inline-start:auto">כמה ומתי</a>
 </header>
+<nav class="navbar" aria-label="השלבים"><div id="stages"></div><button id="backbtn" onclick="back()">→ חזרה / לשנות את התשובה</button></nav>
+<main id="stage"></main>
+<script>// ===== מנוע המסע: מסכים, שלבים, היסטוריה =====
+const STAGES=['מי אתה','השאלה שלך','לאן אפשר להגיע','ככה זה נראה','על מה משלמים','הפעמון'];
+const S={path:null,goal:null,fit:null,eve:null,seen:{t:0,h:0},asked:{}};
+let hist=[], cur='gate';
+const st=JSON.parse(localStorage.getItem('skb_stats')||'{"backs":0,"jumps":0,"paths":[],"visits":0}');st.visits++;saveStats();
+function saveStats(){localStorage.setItem('skb_stats',JSON.stringify(st))}
+const yt=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const vid=(id,label,url)=>`<a class="video" href="${url||'https://youtu.be/'+id}" target="_blank" rel="noopener"><img src="${yt(id)}" alt="${label}" onerror="this.src='img/pads.jpg'"><span class="play">▶ ${label}</span></a>`;
+const proof=(q,who,img,link)=>`<div class="proof${img?' face':''}">${img?`<img src="img/${img}" alt="${who}">`:''}<div>${q}<cite>${who}${link?` · <a class="tlink" href="${link}" target="_blank" rel="noopener">לראות אותו מספר ▶</a>`:''}</cite></div></div>`;
+const facts=a=>`<ul class="facts">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const D=id=>`https://drive.google.com/file/d/${id}/view`;
+const card=(k,img,h,p,clip)=>`<article class="perk" data-k="${k}"><span class="foryou">בשבילך</span><img src="img/${img}" alt="${h}"><div><h3>${h}</h3><p>${p}</p>${clip?`<a class="vslot" href="${D(clip[0])}" target="_blank" rel="noopener">🎬 ${clip[1]} ▶</a>`:''}</div></article>`;
+// כפתור: t=כותרת, s=מה תקבל, go=מסך או פונקציה, p=ראשי
+const B=(t,s,go,p)=>({t,s,go,p});
 
-<main>
+// ---------- תוכן לפי דמות ----------
+const P={
+beginner:{
+  s1:{bg:'huddle.jpg',h:'אף פעם לא עלית לזירה.',l:['ובכל זאת אתה פה. האגרוף התאילנדי ותאילנד מתגלגלים לך בראש כבר זמן מה, ומשהו עוצר אותך לפני הצעד הראשון.','גם אני הגעתי למחנה האימונים הראשון שלי בתאילנד בלי ניסיון.']},
+  qs:[
+   ['pace','אני אעמוד בשני אימונים ביום?','"שני אימונים ביום? אני אגמר אחרי יומיים."',()=>facts(['מתאמנים פעמיים ביום, שעתיים כל אימון, וכל אחד עובד לפי הרמה שלו.','מתאמנים 6 ימים בשבוע. ביום אחד אין אימונים, ויוצאים להפלגה באיים.','המכון מקבל אנשים מכל הרמות, ממתחילים מאפס ועד לוחמים.'])+vid('DsdElerFOc4','רון: "שני אימונים ביום? אגמר אחרי יומיים"','https://youtube.com/shorts/DsdElerFOc4')],
+   ['weak','אני אהיה הכי חלש שם?','"כולם שם יהיו ברמה אחרת ממני."',()=>`<p class="lead">חלק גדול מהקבוצה מגיע בלי ניסיון, והמאמנים עובדים עם כל אחד לפי הרמה שלו.</p>`+proof('"לומדים ומשתפרים באגרוף תאילנדי (וזה לא משנה באיזה רמה אתם מגיעים, היה לנו מהכל בקבוצה)"','ביקורת בגוגל')+vid('A3CXdZ9RP8M','משי הגיעה מאפס','https://youtube.com/shorts/A3CXdZ9RP8M')],
+   ['alone','מה אם אני מגיע לבד?','"אני לא מכיר שם אף אחד."',()=>ALONE()]],
+  pot:{h:'מאיפה אתה יוצא, ולאן אפשר להגיע.',l:'מי שמגיע בלי ניסיון לא חוזר מתאילנד לוחם. הוא חוזר יודע לעמוד, לזוז ולזרוק מכה נכון, ועם הגוף שעבד בשבילו עשרה ימים.',pr:()=>proof('"השיגרה אינטנסיבית ובחיים לא הייתי עומד בה אם הייתי טס לבד"','ביקורת בגוגל')},
+  first:'בוקר ראשון. אתה יוצא מהחדר, המכון במרחק הליכה, ומישהו מהקבוצה כבר מחכה בחוץ. באימון הראשון אף אחד לא מצפה ממך לדעת משהו.'
+},
+trainee:{
+  s1:{bg:'gym_group.jpg',h:'אתה כבר מתאמן. ומרגיש את התקרה.',l:['האימונים בארץ טובים, אבל ההתקדמות האטה. ויש בראש מחנה אמיתי בתאילנד, במקום שבו כולם חיים את זה מהבוקר עד הלילה.']},
+  qs:[
+   ['cheap','למה לא לטוס לבד, ובזול?','"אני יכול לסגור מכון לבד בחצי מחיר."',()=>`<p class="lead">אפשר. לבד מוצאים מכון ומתאמנים בקבוצה של זרים, ואת כל השאר מסדרים לבד.</p>`+proof('"אני עשיתי מלא מחנות אימון בעצמי. אני מגיע להרבה יותר אימונים עם הקבוצה. אתה מקבל יותר פר כל שעה פה לעומת לבד"','עדן')+vid('JRjHJZeFQ9k','הראל: "אפשר לבד ובזול"')],
+   ['level','הרמה שלי תספיק שם?','"מה אם אני לא ברמה של המכון?"',()=>`<p class="lead">בסינבי מתאמנים מכל הרמות, ממתחילים ועד לוחמי עילית, וכל אחד מקבל עבודה לפי הרמה שלו.</p>`+vid('J3o-iSTaTM0','אביב: "הרמה שלי לא תספיק"')],
+   ['fight','אפשר לעשות שם קרב?','"באתי לעבוד, לא לנפוש."',()=>facts(['אפשר, בתיאום מראש ובאישור המכון, לפי הרמה.','שני אימונים ביום, שעתיים כל אימון, עם עבודה אישית.'])+vid('n5OCuen_MkE','אביב: "הקרב שבאתי בשבילו לא יקרה"')]],
+  pot:{h:'מהתקרה, לשלב הבא.',l:'עשרה ימים של שני אימונים ביום, עם עין מקצועית מהצד, עושים מה שבארץ לוקח חודשים.',pr:()=>proof('שחר הגיע ברמה 5–6 ויצא ב-7 ומעלה. לדבריו, בארץ זה היה לוקח לו חצי שנה.','שחר','shahar.jpg','https://youtu.be/6uQUtEQBJDg')},
+  first:'בוקר ראשון. אתה כבר יודע לחמם לבד, אבל כאן מישהו מסתכל על הבעיטה שלך ואומר לך מה לתקן.'
+},
+released:{
+  s1:{bg:'islands.jpg',h:'השתחררת. וכל העולם פתוח.',l:['אחרי שנים של מסגרת, בא לך משהו אחר. לא עוד טרק ולא עוד מסיבה, אלא משהו שתחזור ממנו חזק יותר.']},
+  qs:[
+   ['alone','מה אם אני מגיע לבד?','"אני לא מכיר שם אף אחד."',()=>ALONE()],
+   ['zero','ואם אף פעם לא התאמנתי?','"אני לא יודע אפילו לעמוד נכון."',()=>`<p class="lead">חלק גדול מהקבוצה מגיע בלי ניסיון, והמאמנים עובדים לפי הרמה של כל אחד.</p>`+vid('A3CXdZ9RP8M','משי הגיעה מאפס','https://youtube.com/shorts/A3CXdZ9RP8M')],
+   ['worth','זה שווה את הכסף של אחרי הצבא?','"זה הרבה כסף בשבילי עכשיו."',()=>`<p class="lead">9,000 ₪ לא כולל טיסה, וזה כולל ליווי, שני אימונים ביום, חדר משלך ואטרקציות. יש גם אפשרויות מימון, ועליהן מדברים בשיחת ההתאמה.</p>`]],
+  pot:{h:'מהמסגרת, למשהו שבחרת לבד.',l:'אחרי השחרור רוב האנשים מחפשים איפה לנוח. מי שמגיע אלינו מחפש איפה לזוז, וחוזר עם חבר\'ה חדשים ועם הגוף בכושר.',pr:()=>proof('"לא מרגישים לבד אף פעם וזה טוב"','נדב, טיול 11')},
+  first:'בוקר ראשון. בלי מפקד ובלי שעון מעורר של מישהו אחר. רק אתה, הקבוצה והמכון במרחק הליכה.'
+},
+returning:{
+  s1:{bg:'wat_group.jpg',h:'כבר היית. ומשהו שם לא מפסיק לקרוא לך.',l:['אתה לא היחיד. אחד מכל חמישה בוגרים חוזר אלינו לטיול נוסף.']},
+  qs:[
+   ['same','בפעם השנייה זה לא יהיה אותו דבר?','"בפעם השנייה כבר אין הפתעות."',()=>`<p class="lead">בפעם השנייה באים עם מטרה, והעבודה האישית מתחילה מהרמה שלך עכשיו.</p>`+vid('AzRrdDWd-nE','מיכאל: "בפעם השנייה אין הפתעות"')],
+   ['mistakes','מה אם אחזור על אותן טעויות?','"אני אעשה בדיוק מה שעשיתי בפעם הקודמת."',()=>`<p class="lead">בשביל זה יש מי שמסתכל עליך מהצד.</p>`+vid('vN-dxxKiOxE','מיכאל על הקלינץ\'')],
+   ['dates','ואם התאריכים של הקבוצה לא מסתדרים לי?','"אני רוצה לחזור, אבל לא עכשיו."',()=>`<p class="lead">לבוגרים יש חבילה פרטית בתאריכים אחרים, סול ריידר. מדברים עליה בשיחת ההתאמה.</p>`]],
+  pot:{h:'מהפעם הראשונה, לפעם שבאת בשבילה.',l:'בפעם הראשונה לומדים איפה המכון. בפעם השנייה באים עם יעד: טכניקה, ספארינג, או קרב בתיאום מראש.',pr:()=>vid('StkqFOrWGpA','מיכאל: "הניסיון מהפעם הקודמת לא יעזור"')},
+  first:'הפעם אתה כבר יודע את הדרך למכון. ההבדל: הפעם אתה יודע גם מה אתה בא לתקן.'
+}};
+const ALONE=()=>facts(['רוב מי שמגיע אלינו מגיע לבד.','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה בארץ.','ואן פרטי מחכה בשדה.','קבוצה של עד 16 ישראלים: מתאמנים, אוכלים ויוצאים ביחד.','לא צריך אנגלית. הליווי בעברית, כולל תרגום באימונים.'])+vid('kPMbgdmw2o8','עידן: "מה אם משהו ישתבש ואהיה לבד"');
+const GOALS={improve:['להשתפר באמת באגרוף','t'],thai:['לראות את תאילנד מבפנים','h'],reset:['לנקות את הראש','h'],people:['להכיר אנשים חדשים','t']};
 
-<!-- 0 · השער: מי אתה -->
-<section class="scene on" data-r="0" aria-label="מי אתה">
-  <div class="inner">
-    <p class="round-tag">בחר את הלוחם שלך</p>
-    <h1>מי אתה עכשיו?</h1>
-    <div class="welcome" id="welcome">ברוך שובך 👋 שמרנו איפה עצרת. <button class="savebtn" onclick="resume()">להמשיך מאותה נקודה</button> <button class="whatis" onclick="forget()">להתחיל מחדש ולמחוק</button></div>
-    <p class="lead">יש ארבעה סוגים של אנשים שמגיעים אלינו לתאילנד. תבחר את מי שהכי דומה לך.</p>
-    <div class="chars">
-      <button class="char" onclick="pick('beginner')"><img src="img/chars/beginner.jpg" alt="בחור ובחורה בבגדים יומיומיים, צוחקים עם קפה ביד"><b>אף פעם לא התאמנתי</b><small>אבל משהו בזה לא עוזב אותי</small></button>
-      <button class="char" onclick="pick(\'trainee\')"><img src="img/chars/trainee.jpg" alt="בחור ובחורה בבגדי אימון עם תיק וכפפות"><b>מתאמן בארץ, רוצה את הקפיצה</b><small>התקדמתי, ונתקעתי</small></button>
-      <button class="char" onclick="pick(\'released\')"><img src="img/chars/released.jpg" alt="בחור ובחורה עם תרמילים ומפה, חופשיים"><b>השתחררתי, מחפש משהו אחר</b><small>כל העולם פתוח עכשיו</small></button>
-      <button class="char" onclick="pick(\'returning\')"><img src="img/chars/returning.jpg" alt="בחור ובחורה עם כפפות על הצוואר, עושים כיף"><b>כבר הייתי, רוצה לחזור</b><small>משהו שם קורא לי שוב</small></button>
-    </div>
-  </div>
-</section>
+// ---------- המסכים ----------
+const SC={
+gate:{stage:0,render:()=>`<p class="round-tag">בחר את הלוחם שלך</p><h1>מי אתה עכשיו?</h1>
+  <div class="welcome" id="welcome">ברוך שובך 👋 שמרתי איפה עצרת. <button class="savebtn" onclick="resume()">להמשיך מאותה נקודה</button> <button class="whatis" onclick="forget()">להתחיל מחדש</button></div>
+  <p class="lead">ארבעה סוגים של אנשים מגיעים איתי לתאילנד. בחר את מי שהכי דומה לך, וממנו נמשיך.</p>
+  <div class="chars">${[['beginner','אף פעם לא התאמנתי','אבל משהו בזה לא עוזב אותי'],['trainee','מתאמן בארץ, רוצה את הקפיצה','התקדמתי, ונתקעתי'],['released','השתחררתי, מחפש משהו אחר','כל העולם פתוח עכשיו'],['returning','כבר הייתי, רוצה לחזור','משהו שם קורא לי שוב']].map(([k,b,s])=>`<button class="char" onclick="pickPath('${k}')"><img src="img/chars/${k}.jpg" alt="${b}"><b>${b}</b><small>${s}</small></button>`).join('')}</div>`},
+s1:{stage:0,bg:()=>P[S.path].s1.bg,render:()=>{const x=P[S.path].s1;return `<p class="round-tag">${STAGES[0]}</p><h2>${x.h}</h2>${x.l.map(l=>`<p class="lead">${l}</p>`).join('')}<div class="ropes" aria-hidden="true"><span></span><span></span><span></span></div>`},
+  btns:()=>[B('לעבור בין החבלים','מה תקבל: תשובות לשאלות שעוצרות אנשים כמוך','s2',1),B('עוד לא. רק מסתכל','מה תקבל: לינק לאינסטגרם, בלי לחץ',()=>side('out'))],
+  extra:()=>`<div class="side" id="out">בסדר גמור. הזירה לא בורחת. בינתיים אפשר לראות איך זה נראה מבפנים <a class="tlink" href="https://www.instagram.com/skibarts/" target="_blank" rel="noopener">באינסטגרם</a>.</div>`},
+s2:{stage:1,render:()=>{const n=Object.keys(S.asked).length;return `<p class="round-tag">${STAGES[1]}</p><h2>${n?'עוד משהו מציק לך?':'מה השאלה שהכי מציקה לך?'}</h2><p class="lead">${n?'אפשר לבחור עוד שאלה, או להמשיך.':'אלה השאלות שאנשים כמוך שואלים אותי הכי הרבה. בחר אחת.'}</p>`},
+  btns:()=>{const q=P[S.path].qs.filter(x=>!S.asked[x[0]]).map(x=>B(x[1],'מה תקבל: תשובה קצרה וסרטון של מישהו שהיה שם',()=>{S.q=x[0];go('s2a')}));if(Object.keys(S.asked).length)q.unshift(B('יאללה, אני מוכן להמשיך','מה תקבל: לאן אפשר להגיע מנקודה כמו שלך','s3',1));return q}},
+s2a:{stage:1,render:()=>{const x=P[S.path].qs.find(q=>q[0]===S.q);S.asked[S.q]=1;return `<p class="round-tag">${STAGES[1]}</p><h2>${x[2]}</h2>${x[3]()}`},
+  btns:()=>[B('הבנתי. מה הלאה?','מה תקבל: לאן אפשר להגיע מנקודה כמו שלך','s3',1),...(P[S.path].qs.some(q=>!S.asked[q[0]])?[B('יש לי עוד שאלה','מה תקבל: חזרה לרשימת השאלות','s2')]:[])]},
+s3:{stage:2,render:()=>`<p class="round-tag">${STAGES[2]}</p><h2>${P[S.path].pot.h}</h2><p class="lead">${P[S.path].pot.l}</p>${P[S.path].pot.pr()}<p class="ask">ומה הכי חשוב לך שיקרה שם?</p>`,
+  btns:()=>Object.entries(GOALS).map(([k,v])=>B(v[0],'',()=>{S.goal=k;go('s4')}))},
+s4:{stage:3,render:()=>{const g=GOALS[S.goal];return `<p class="round-tag">${STAGES[3]}</p><h2>${g[0]}. רשמתי.</h2><p class="lead">${P[S.path].first}</p><p class="lead">10 ימים בפוקט, 9,000 ₪ לא כולל טיסה. על מה בא לך לשמוע קודם?</p>`},
+  btns:()=>{const r=GOALS[S.goal][1];const t=B('האימונים והקבוצה','מה תקבל: איך נראה יום אימונים, לפי הכושר שלך',()=>go(S.seen.t?'s4z':'tq'),r==='t'),h=B('המלון והיום־יום','מה תקבל: החדר, הבריכה והאטרקציות, לפי מה שאתה אוהב',()=>go(S.seen.h?'s4z':'hq'),r==='h');if(r==='t'){t.rec=1}else{h.rec=1}return r==='t'?[t,h]:[h,t]}},
+tq:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · האימונים</p><h2>איך הגוף שלך מרגיש עכשיו?</h2><p class="lead">ככה אדע מה לספר לך.</p>`,
+  btns:()=>[B('אני בכושר טוב','',()=>{S.fit='good';go('ta')}),B('אני צריך להיכנס לכושר','',()=>{S.fit='build';go('ta')}),B('יש לי פציעה, או שהייתה לי','',()=>{S.fit='inj';go('ta')})]},
+ta:{stage:3,render:()=>{S.seen.t=1;const v={good:`<h2>אז בוא נשתמש בזה.</h2>`+facts(['שני אימונים ביום, שעתיים כל אימון, עם עבודה אישית לפי הרמה שלך.','רוצה יעד? אפשר אפילו קרב, בתיאום מראש ובאישור המכון.']),
+  build:`<h2>לא צריך להגיע בכושר. מגיעים כדי להיכנס לכושר.</h2>`+facts(['המאמנים עובדים לפי הרמה של כל אחד.','מתאמנים 6 ימים בשבוע, ויום אחד בלי אימונים, עם הפלגה באיים.','לפני הטיול יש מפגש הכנה בארץ.']),
+  inj:`<h2>על זה כדאי לדבר לפני שמחליטים.</h2><p class="lead">כל פציעה שונה, ואני לא מבטיח לך כלום כאן באתר. בשיחת ההתאמה ספר לי מה עובר עליך, ונבדוק ביחד מראש אם ואיך זה מתאים.</p>`+facts(['ההשתתפות מותנית בביטוח נסיעות אקסטרים שכולל חילוץ והטסה.'])}[S.fit];
+  const first=S.goal==='people'?'group':(S.fit==='inj'?'':'gym');
+  return `<p class="round-tag">${STAGES[3]} · האימונים</p>${v}`+order([card('gym','gym_group.jpg','שני אימונים ביום, בסינבי','מכון קרבות ותיק עם מאמנים תאילנדים שחיים את זה מגיל אפס.',['1-KzrJ2EAFyRp1SmepJuXUbVxUSJBAARh','קליפ: אימון כריות']),card('group','group.jpg','קבוצה של עד 16 ישראלים','קמים ביחד לאימון, אוכלים ביחד, יוצאים ביחד. ליווי בעברית מרגע הזמנת הכרטיס.'),card('photo','pads.jpg','חוזרים עם תמונות שלך בזירה','צילומים באימונים ובפעילויות, בלי לבקש מאף אחד לצלם. וגם ערכת לוחם במתנה.')],first)},
+  btns:()=>[S.seen.h?B('ראיתי מספיק. מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1):B('ועכשיו: המלון והיום־יום','מה תקבל: איפה ישנים ומה עושים אחרי האימון','hq',1),B('אני כבר רוצה להירשם','מה תקבל: הרשמה, או קודם שיחה קצרה איתי','s6')],save:1},
+hq:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · המלון והיום־יום</p><h2>אחרי יום של שני אימונים, מה הכי בא לך?</h2>`,
+  btns:()=>[B('מקלחת, שקט ומיטה','',()=>{S.eve='rest';go('ha')}),B('בריכה עם החבר\'ה','',()=>{S.eve='pool';go('ha')}),B('לצאת לראות את פוקט','',()=>{S.eve='out';go('ha')})]},
+ha:{stage:3,render:()=>{S.seen.h=1;const h={rest:'יש לך חדר משלך.',pool:'הבריכה כבר מחכה.',out:'פוקט מחכה גם מחוץ לזירה.'}[S.eve];
+  return `<p class="round-tag">${STAGES[3]} · המלון והיום־יום</p><h2>${h}</h2>`+order([card('rest','room.jpg','חדר משלך, במרחק הליכה מהמכון','מזגן, מקלחת חמה, טלוויזיה, וייפיי ומקרר. ארוחת הבוקר כלולה.',['1TDYsMY_d4kylH_plCj6AEqD7AYTTjH8E','קליפ: סיור בחדר']),card('pool','pool.jpg','בריכה ומסעדה בתוך המלון','שייק, מתנפח והקבוצה, בין אימון הבוקר לאימון הערב.',['1gtikVuPQJZv4j_Xlt9LHOK5W8hPtTk47','קליפ: הבריכה']),card('out','islands.jpg','איים, טרקטורונים, אומגות וערב קרבות','יום הפלגה בלי אימונים, שווקים בערב וערב קרבות לייב. וכשרוצים לחגוג, פאטונג במרחק נסיעה.',['1WfRz-B27dpAtKoFo0jOXZTEvAo1of-z7','קליפ: הסירה ליום האיים'])],S.eve)},
+  btns:()=>[S.seen.t?B('ראיתי מספיק. מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1):B('ועכשיו: האימונים והקבוצה','מה תקבל: איך נראה יום אימונים, לפי הכושר שלך','tq',1),B('אני כבר רוצה להירשם','מה תקבל: הרשמה, או קודם שיחה קצרה איתי','s6')],save:1},
+s4z:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]}</p><h2>את שני הצדדים כבר ראית.</h2>`,btns:()=>[B('מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1)]},
+s5:{stage:4,bg:()=>'hotelbg.jpg',render:()=>{const g={improve:'על הבעיטה שתצא לך אחרי עשרה ימים, ועל מי שמסתכל עליה מהצד.',thai:'על תאילנד מבפנים, עם מי שכבר מכיר אותה, בלי לסדר כלום לבד.',reset:'על עשרה ימים שבהם הראש עסוק רק בדבר אחד.',people:'על קבוצה שמתחילה כזרים ונגמרת בחבר\'ה.'}[S.goal||'improve'];
+  return `<p class="round-tag">${STAGES[4]}</p><h2>על מה אתה משלם, בעצם?</h2><p class="lead">${g}</p><p class="lead">החדר והאימונים הם רק הדרך. מה שלוקחים הביתה זה שעשית משהו שלא האמנת שתעשה.</p>`+proof('"אני בספק שהייתי קופץ למים עמוקים כל כך, אם הקבוצה לא הייתה זורקת אותי"','יהונתן, טיול 11','yehonatan.jpg','https://youtu.be/Q9ZLF480T8k')+`<div class="price"><div class="big">9,000 ₪ <small>לא כולל טיסה</small></div>${facts(['2 אימונים ביום עם מאמנים תאילנדים','חדר פרטי, וארוחת בוקר במלון','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה','קבוצה ישראלית של עד 16 איש','אטרקציות, ואנים מהשדה, צילומים וערכת לוחם'])}</div>`},
+  btns:()=>[B('אני מוכן. איך מתחילים?','מה תקבל: שתי דרכים להמשיך, בקצב שלך','s6',1)],save:1},
+s6:{stage:5,render:()=>`<p class="round-tag">${STAGES[5]}</p><h2>מישהו כמוך יכול להיכנס.</h2><p class="lead">נשאר רק לבדוק שזה מתאים לך עכשיו. שתי דרכים:</p>`,
+  btns:()=>[B('להתחיל הרשמה','מה תיתן: שם וטלפון. דמי הרישום (1,000 ₪) הם חלק מהמחיר',()=>alert0(),1),B('קודם שיחה של רבע שעה עם עדן','מה תקבל: שיחת התאמה בטלפון או בווידאו. זו לא שיחת מכירה',()=>alert0())],
+  extra:()=>`<p class="lead" style="font-size:16px;color:var(--ash)">הטיול הבא מתבשל ומחכה לכם. יוצאים כמה פעמים בשנה.</p>`}
+};
+function order(cards,first){if(first){const i=cards.findIndex(c=>c.includes(`data-k="${first}"`));if(i>0)cards.unshift(cards.splice(i,1)[0]);cards[0]=cards[0].replace('class="perk"','class="perk mine"')}return `<div class="perks">${cards.join('')}</div>`}
+function alert0(){side('demo')}
 
-<!-- 1 · סיבוב 1: המראה + בין החבלים -->
-<section class="scene" data-r="1" data-p="beginner" aria-label="סיבוב 1">
-  <div class="bg"><img src="img/huddle.jpg" alt=""></div>
-  <div class="inner">
-    <p class="round-tag">סיבוב 1</p>
-    <h2>אף פעם לא עלית לזירה.</h2>
-    <p class="lead">ובכל זאת אתה כאן. כנראה שתאילנד והאגרוף התאילנדי יושבים לך בראש כבר זמן מה, ומשהו עוצר אותך לפני הצעד הראשון.</p>
-    <p class="lead">גם עדן, המייסד שלנו, הגיע למחנה האימונים הראשון שלו בתאילנד בלי ניסיון קודם.</p>
-    <div class="ropes" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="choices">
-      <button class="choice primary" onclick="go(2)">לעבור בין החבלים<small>להמשיך במסע</small><span class="arrow">←</span></button>
-      <button class="choice" onclick="side('stay')">להישאר בחוץ בינתיים<small>גם זו בחירה</small></button>
-    </div>
-    <div class="side" id="stay">בסדר גמור. הזירה לא בורחת. בינתיים אפשר לראות איך זה נראה מבפנים באינסטגרם שלנו, ולחזור כשתרגיש מוכן.</div>
-    <button class="back" onclick="go(0)">לבחור דמות אחרת</button>
-  </div>
-</section>
-
-<!-- 2 · סיבוב 2: הפחד של הדמות -->
-<section class="scene" data-r="2" data-p="beginner" aria-label="סיבוב 2">
-  <div class="inner">
-    <p class="round-tag">סיבוב 2 · הפחד</p>
-    <h2>"שני אימונים ביום? אני אגמר אחרי יומיים."</h2>
-    <p class="lead">זה החשש שהכי הרבה מתחילים כותבים לנו. אז הנה איך זה עובד באמת:</p>
-    <ul class="facts">
-      <li>מתאמנים פעמיים ביום, שעתיים כל אימון, עם עבודה אישית לפי הרמה שלך.</li>
-      <li>המכון, סינבי בפוקט, מקבל אנשים מכל הרמות, ממתחילים מאפס ועד לוחמים.</li>
-      <li>מתאמנים 6 ימים בשבוע. ביום אחד אין אימונים, ויוצאים להפלגה באיים.</li>
-    </ul>
-    <div class="proof">"לומדים ומשתפרים באגרוף תאילנדי (וזה לא משנה באיזה רמה אתם מגיעים, היה לנו מהכל בקבוצה)"<cite>ביקורת בגוגל</cite></div>
-    <a class="video" href="https://youtube.com/shorts/A3CXdZ9RP8M" target="_blank" rel="noopener" aria-label="סרטון: מתאמנת שהגיעה בלי ניסיון מספרת"><img src="https://i.ytimg.com/vi/A3CXdZ9RP8M/hq720.jpg" alt="מתאמנת שהגיעה בלי ניסיון" onerror="this.src='img/pads.jpg'"><span class="play">▶ מתאמנת שהגיעה מאפס מספרת</span></a>
-    <div class="choices">
-      <button class="choice primary" onclick="go(3)">תראה לי את היום הראשון<small>החשש הזה מאחוריי</small><span class="arrow">←</span></button>
-      <button class="choice" onclick="side('more')">יש לי עוד חשש: אני מגיע לבד</button>
-    </div>
-    <div class="side" id="more">רוב מי שמגיע אלינו מגיע לבד. כבר ביום הראשון יש קבוצה של עד 16 ישראלים, מתאמנים, אוכלים ויוצאים ביחד, עם ליווי בעברית מרגע הזמנת הכרטיס. <a class="tlink" href="#" onclick="go(3);return false">להמשיך ליום הראשון</a></div>
-  </div>
-</section>
-
-
-<!-- ===== מסלול: מתאמן בארץ ===== -->
-<section class="scene" data-r="1" data-p="trainee" aria-label="סיבוב 1">
-  <div class="bg"><img src="img/gym_group.jpg" alt=""></div>
-  <div class="inner">
-    <p class="round-tag">סיבוב 1</p>
-    <h2>אתה כבר מתאמן. ומרגיש את התקרה.</h2>
-    <p class="lead">האימונים בארץ טובים, אבל ההתקדמות האטה. ויש בראש מחנה אמיתי בתאילנד, במקום שבו כולם חיים את זה מהבוקר עד הלילה.</p>
-    <div class="ropes" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="choices">
-      <button class="choice primary" onclick="go(2)">לעבור בין החבלים<small>להמשיך במסע</small><span class="arrow">←</span></button>
-      <button class="choice" onclick="side('stayT')">להישאר בחוץ בינתיים<small>גם זו בחירה</small></button>
-    </div>
-    <div class="side" id="stayT">בסדר גמור. הזירה לא בורחת. בינתיים אפשר לראות איך זה נראה מבפנים באינסטגרם שלנו.</div>
-    <button class="back" onclick="go(0)">לבחור דמות אחרת</button>
-  </div>
-</section>
-<section class="scene" data-r="2" data-p="trainee" aria-label="סיבוב 2">
-  <div class="inner">
-    <p class="round-tag">סיבוב 2 · הפחד</p>
-    <h2>"למה לא לטוס לבד, ובזול?"</h2>
-    <p class="lead">שאלה טובה. לבד מוצאים מכון, מתאמנים בקבוצה של זרים, ואת כל השאר מסדרים לבד. איתנו:</p>
-    <ul class="facts">
-      <li>שני אימונים ביום בסינבי, שעתיים כל אימון, עם עבודה אישית לפי הרמה שלך.</li>
-      <li>יש מי שמסתכל עליך מהצד: מאמנים תאילנדים, עדן והקבוצה.</li>
-      <li>אפשר גם קרב בתאילנד, בתיאום מראש ובאישור המכון.</li>
-      <li>חדר, הסעות ואימונים מוכנים. אתה רק מתאמן.</li>
-    </ul>
-    <div class="proof">"אני עשיתי מלא מחנות אימון בעצמי. אני מגיע להרבה יותר אימונים עם הקבוצה. אתה מקבל יותר פר כל שעה פה לעומת לבד"<cite>עדן סקיבה, המייסד</cite></div>
-    <a class="video" href="https://youtu.be/JRjHJZeFQ9k" target="_blank" rel="noopener" aria-label="סרטון: הראל על לבד ובזול"><img src="https://i.ytimg.com/vi/JRjHJZeFQ9k/hqdefault.jpg" alt="הראל מספר" onerror="this.src='img/pads.jpg'"><span class="play">▶ הראל: "אפשר לבד ובזול"</span></a>
-    <div class="choices">
-      <button class="choice primary" onclick="go(3)">תראה לי את הימים הראשונים<span class="arrow">←</span></button>
-      <button class="choice" onclick="side('moreT')">יש לי עוד חשש: הרמה שלי לא תספיק שם</button>
-    </div>
-    <div class="side" id="moreT">בסינבי מתאמנים מכל הרמות, ממתחילים ועד לוחמי עילית, וכל אחד מקבל עבודה לפי הרמה שלו. <a class="tlink" href="https://youtu.be/J3o-iSTaTM0" target="_blank" rel="noopener">אביב מספר על החשש הזה ▶</a></div>
-  </div>
-</section>
-
-<!-- ===== מסלול: השתחררתי ===== -->
-<section class="scene" data-r="1" data-p="released" aria-label="סיבוב 1">
-  <div class="bg"><img src="img/islands.jpg" alt=""></div>
-  <div class="inner">
-    <p class="round-tag">סיבוב 1</p>
-    <h2>השתחררת. וכל העולם פתוח.</h2>
-    <p class="lead">אחרי שנים של מסגרת, בא לך משהו אחר. לא עוד טרק ולא עוד מסיבה, אלא משהו שתחזור ממנו חזק יותר.</p>
-    <div class="ropes" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="choices">
-      <button class="choice primary" onclick="go(2)">לעבור בין החבלים<small>להמשיך במסע</small><span class="arrow">←</span></button>
-      <button class="choice" onclick="side('stayR')">להישאר בחוץ בינתיים<small>גם זו בחירה</small></button>
-    </div>
-    <div class="side" id="stayR">בסדר גמור. הזירה לא בורחת. בינתיים אפשר לראות איך זה נראה מבפנים באינסטגרם שלנו.</div>
-    <button class="back" onclick="go(0)">לבחור דמות אחרת</button>
-  </div>
-</section>
-<section class="scene" data-r="2" data-p="released" aria-label="סיבוב 2">
-  <div class="inner">
-    <p class="round-tag">סיבוב 2 · הפחד</p>
-    <h2>"אני מגיע לבד. איך זה עובד?"</h2>
-    <p class="lead">רוב מי שמגיע אלינו מגיע לבד. ככה זה עובד בפועל:</p>
-    <ul class="facts">
-      <li>ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה בארץ.</li>
-      <li>ואן פרטי מחכה בשדה. לא מחפשים מונית בשפה שלא מבינים.</li>
-      <li>כבר ביום הראשון יש קבוצה של עד 16 ישראלים: מתאמנים, אוכלים ויוצאים ביחד.</li>
-      <li>לא צריך אנגלית. הליווי בעברית, כולל תרגום באימונים.</li>
-    </ul>
-    <a class="video" href="https://youtu.be/kPMbgdmw2o8" target="_blank" rel="noopener" aria-label="סרטון: עידן על להגיע לבד"><img src="https://i.ytimg.com/vi/kPMbgdmw2o8/hqdefault.jpg" alt="עידן מספר" onerror="this.src='img/huddle.jpg'"><span class="play">▶ עידן: "מה אם משהו ישתבש ואהיה לבד"</span></a>
-    <div class="choices">
-      <button class="choice primary" onclick="go(3)">תראה לי את הימים הראשונים<span class="arrow">←</span></button>
-      <button class="choice" onclick="side('moreR')">יש לי עוד חשש: אף פעם לא התאמנתי</button>
-    </div>
-    <div class="side" id="moreR">חלק גדול מהקבוצה מגיע בלי ניסיון, והמאמנים עובדים לפי הרמה של כל אחד. <a class="tlink" href="https://youtube.com/shorts/A3CXdZ9RP8M" target="_blank" rel="noopener">משי הגיעה מאפס ▶</a></div>
-  </div>
-</section>
-
-<!-- ===== מסלול: כבר הייתי ===== -->
-<section class="scene" data-r="1" data-p="returning" aria-label="סיבוב 1">
-  <div class="bg"><img src="img/wat_group.jpg" alt=""></div>
-  <div class="inner">
-    <p class="round-tag">סיבוב 1</p>
-    <h2>כבר היית. ומשהו שם לא מפסיק לקרוא לך.</h2>
-    <p class="lead">אתה לא היחיד. אחד מכל חמישה בוגרים חוזר אלינו לטיול נוסף.</p>
-    <div class="ropes" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="choices">
-      <button class="choice primary" onclick="go(2)">לחזור בין החבלים<small>להמשיך במסע</small><span class="arrow">←</span></button>
-      <button class="choice" onclick="side('stayB')">עוד לא הזמן<small>גם זו בחירה</small></button>
-    </div>
-    <div class="side" id="stayB">בסדר גמור. נשמח לשמוע ממך כשיתחיל לגרד שוב.</div>
-    <button class="back" onclick="go(0)">לבחור דמות אחרת</button>
-  </div>
-</section>
-<section class="scene" data-r="2" data-p="returning" aria-label="סיבוב 2">
-  <div class="inner">
-    <p class="round-tag">סיבוב 2 · הפחד</p>
-    <h2>"בפעם השנייה כבר אין הפתעות."</h2>
-    <p class="lead">בפעם השנייה באים עם מטרה. מה שמשתנה:</p>
-    <ul class="facts">
-      <li>עבודה אישית לפי הרמה שלך עכשיו, לא לפי מה שהיית בפעם הקודמת.</li>
-      <li>אפשר לבוא עם יעד: טכניקה מסוימת, ספארינג, או קרב בתיאום מראש ובאישור המכון.</li>
-      <li>לבוגרים יש גם חבילה פרטית בתאריכים אחרים, סול ריידר.</li>
-    </ul>
-    <a class="video" href="https://youtu.be/AzRrdDWd-nE" target="_blank" rel="noopener" aria-label="סרטון: מיכאל על הפעם השנייה"><img src="https://i.ytimg.com/vi/AzRrdDWd-nE/hqdefault.jpg" alt="מיכאל מספר" onerror="this.src='img/pads.jpg'"><span class="play">▶ מיכאל: "בפעם השנייה אין הפתעות"</span></a>
-    <div class="choices">
-      <button class="choice primary" onclick="go(4)">מה לוקחים מזה הפעם?<span class="arrow">←</span></button>
-      <button class="choice" onclick="side('moreB')">יש לי עוד חשש: אחזור על אותן טעויות</button>
-    </div>
-    <div class="side" id="moreB">בגלל זה יש מי שמסתכל עליך מהצד. <a class="tlink" href="https://youtu.be/vN-dxxKiOxE" target="_blank" rel="noopener">מיכאל מספר על הקלינץ' ▶</a></div>
-  </div>
-</section>
-
-<!-- 3 · סיבוב 3: הסף -->
-<section class="scene" data-r="3" aria-label="סיבוב 3">
-  <div class="inner">
-    <p class="round-tag">סיבוב 3 · הסף</p>
-    <h2>ככה נראים הימים הראשונים.</h2>
-    <div class="days">
-      <div class="day"><img src="img/room.jpg" alt="חדר במלון"><div><b>הנחיתה</b><p>ואן פרטי מחכה בשדה, ואתה מגיע לחדר משלך במרחק הליכה מהמכון.</p></div></div>
-      <div class="day"><img src="img/pads.jpg" alt="עבודה על כריות עם מאמן תאילנדי"><div><b>האימונים הראשונים</b><p>שני אימונים ביום עם המאמנים התאילנדים. כל אחד לפי הרמה שלו.</p></div></div>
-      <div class="day"><img src="img/islands.jpg" alt="סירה בין האיים"><div><b>יום ההפלגה</b><p>יום אחד בשבוע בלי אימונים: הפלגה באיים, והקבוצה כבר מרגישה כמו חבר'ה.</p></div></div>
-    </div>
-    <p class="lead" style="font-size:17px">את היום-יום המלא מקבל כל מי שטס איתנו, ביומן המסע. כאן רק הצצה.</p>
-    <div class="choices">
-      <button class="choice primary" onclick="go(4)">ומי חוזר מזה?<span class="arrow">←</span></button>
-    </div>
-  </div>
-</section>
-
-<!-- 4 · סיבוב 4: השינוי + פיצול ראשון -->
-<section class="scene" data-r="4" aria-label="סיבוב 4">
-  <div class="bg"><img src="img/wat_group.jpg" alt=""></div>
-  <div class="inner">
-    <p class="round-tag">סיבוב 4 · השינוי</p>
-    <h2>מי שחוזר, חוזר אחר.</h2>
-    <div class="proof">"אחרי שהתלבטתי הרבה אם לטוס לבד ולשלם פחות כסף או בקבוצה מאורגנת… השיגרה אינטנסיבית ובחיים לא הייתי עומד בה אם הייתי טס לבד."<cite>ביקורת בגוגל</cite></div>
-    <p class="lead">אחד מכל חמישה בוגרים חוזר אלינו לטיול נוסף.</p>
-    <div class="choices">
-      <button class="choice primary" onclick="go(7)">אני רוצה להתקדם להרשמה<span class="arrow">←</span></button>
-      <button class="choice" onclick="go(5)">ספרו לי עוד<small>מה בדיוק מחכה לי שם</small><span class="arrow">←</span></button>
-    </div>
-  </div>
-</section>
-
-<!-- 5 · סיבוב 5: קודם להכיר אותו -->
-<section class="scene" data-r="5" aria-label="סיבוב 5">
-  <div class="inner">
-    <p class="round-tag">סיבוב 5 · מה מחכה לך</p>
-    <h2>אתה מביא את עצמך. את כל השאר כבר סידרנו.</h2>
-    <p class="lead">10 ימים בפוקט, 9,000 ₪ לא כולל טיסה. לפני שנראה לך מבפנים, שאלה אחת עליך:</p>
-    <p class="ask">מה הכי חשוב לך שיקרה בטיול הזה?</p>
-    <div class="choices">
-      <button class="choice" onclick="goal('improve')">להשתפר באמת באגרוף<span class="arrow">←</span></button>
-      <button class="choice" onclick="goal('thai')">לחוות את תאילנד<span class="arrow">←</span></button>
-      <button class="choice" onclick="goal('reset')">להתנתק ולנקות את הראש<span class="arrow">←</span></button>
-      <button class="choice" onclick="goal('people')">להכיר אנשים חדשים<span class="arrow">←</span></button>
-    </div>
-    <button class="back" onclick="go(7)">דלג, אני כבר רוצה להתקדם להרשמה</button>
-  </div>
-</section>
-
-<!-- 50 · הפיצול, עם המלצה לפי המטרה -->
-<section class="scene" data-r="50" aria-label="סיבוב 5">
-  <div class="inner">
-    <p class="round-tag">סיבוב 5 · מה מחכה לך</p>
-    <h2 id="goalH">אז נתחיל ממה שהכי מתאים לך.</h2>
-    <p class="ask">על מה בא לך לשמוע קודם?</p>
-    <div class="choices" id="splitBtns">
-      <button class="choice primary" data-b="t" onclick="seen.t?go(55):go(51)"><span class="rec">מומלץ בשבילך</span>האימונים והקבוצה<small>האימונים, הקבוצה והצילומים בזירה</small><span class="arrow">←</span></button>
-      <button class="choice primary" data-b="h" onclick="seen.h?go(55):go(53)"><span class="rec">מומלץ בשבילך</span>המלון והיום־יום<small>החדר, הבריכה והאטרקציות</small><span class="arrow">←</span></button>
-    </div>
-  </div>
-</section>
-
-<!-- 5א · אימונים: שאלה -->
-<section class="scene" data-r="51" aria-label="אימונים">
-  <div class="inner">
-    <p class="round-tag">סיבוב 5 · האימונים</p>
-    <h2>איך הגוף שלך מרגיש עכשיו?</h2>
-    <p class="lead">ככה נדע מה לספר לך.</p>
-    <div class="choices">
-      <button class="choice" onclick="fit('good')">אני בכושר טוב<span class="arrow">←</span></button>
-      <button class="choice" onclick="fit('build')">אני צריך להיכנס לכושר<span class="arrow">←</span></button>
-      <button class="choice" onclick="fit('inj')">יש לי פציעה, או שהייתה לי<span class="arrow">←</span></button>
-    </div>
-  </div>
-</section>
-
-<!-- 5ב · אימונים: תשובה מותאמת -->
-<section class="scene" data-r="52" aria-label="אימונים">
-  <div class="inner">
-    <p class="round-tag">סיבוב 5 · האימונים</p>
-    <div class="v" data-v="good">
-      <h2>אז בוא נשתמש בזה.</h2>
-      <ul class="facts">
-        <li>שני אימונים ביום, שעתיים כל אימון, במכון קרבות ותיק בפוקט.</li>
-        <li>עבודה אישית לפי הרמה שלך, עם מאמנים תאילנדים.</li>
-        <li>רוצה יעד? אפשר אפילו קרב, בתיאום מראש ובאישור המכון.</li>
-      </ul>
-      <a class="video" href="https://youtu.be/J3o-iSTaTM0" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/J3o-iSTaTM0/hqdefault.jpg" alt="אביב מספר" onerror="this.src='img/pads.jpg'"><span class="play">▶ אביב: 300 ברכיים</span></a>
-    </div>
-    <div class="v" data-v="build">
-      <h2>לא צריך להגיע בכושר. מגיעים כדי להיכנס לכושר.</h2>
-      <ul class="facts">
-        <li>המאמנים עובדים לפי הרמה של כל אחד, ומורידים הילוך כשצריך.</li>
-        <li>מתאמנים 6 ימים בשבוע. ביום אחד אין אימונים, ויוצאים להפלגה באיים.</li>
-        <li>לפני הטיול יש מפגש הכנה בארץ.</li>
-      </ul>
-      <a class="video" href="https://youtube.com/shorts/DsdElerFOc4" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/DsdElerFOc4/hqdefault.jpg" alt="רון מספר" onerror="this.src='img/pads.jpg'"><span class="play">▶ רון: "שני אימונים ביום? אגמר אחרי יומיים"</span></a>
-    </div>
-    <div class="v" data-v="inj">
-      <h2>על זה כדאי לדבר לפני שמחליטים.</h2>
-      <p class="lead">כל פציעה שונה, ולא נבטיח לך דבר כאן באתר. בשיחת ההתאמה ספר לעדן מה עובר עליך, ותבדקו ביחד מראש אם ואיך זה מתאים.</p>
-      <ul class="facts"><li>ההשתתפות מותנית בביטוח נסיעות אקסטרים שכולל חילוץ והטסה.</li></ul>
-    </div>
-    <div class="perks" id="trCards"><article class="perk" data-k="gym"><span class="foryou">בשבילך</span><img src="img/gym_group.jpg" alt="אימון קבוצתי בסינבי"><div><h3>שני אימונים ביום, בסינבי</h3><p>מכון קרבות ותיק עם מאמנים תאילנדים שחיים את זה מגיל אפס. שעתיים כל אימון, ועבודה אישית לפי הרמה שלך.</p><a class="vslot" href="https://drive.google.com/file/d/1-KzrJ2EAFyRp1SmepJuXUbVxUSJBAARh/view" target="_blank" rel="noopener">🎬 קליפ: אימון כריות ▶</a></div></article><article class="perk" data-k="group"><span class="foryou">בשבילך</span><img src="img/group.jpg" alt="הקבוצה ביחד"><div><h3>קבוצה של עד 16 ישראלים</h3><p>קמים ביחד לאימון, אוכלים ביחד, יוצאים ביחד. ליווי בעברית מרגע הזמנת הכרטיס, כולל מפגש הכנה בארץ.</p></div></article><article class="perk" data-k="photo"><span class="foryou">בשבילך</span><img src="img/pads.jpg" alt="צילום מאימון כריות"><div><h3>חוזרים עם תמונות שלך בזירה</h3><p>צילומים באימונים ובפעילויות, בלי לבקש מאף אחד לצלם. וגם ערכת לוחם במתנה.</p></div></article></div>
-    <div class="choices">
-      <button class="choice primary" onclick="seen.t=1;seen.h?go(55):go(53)" data-next="h">ועכשיו: המלון והיום־יום<span class="arrow">←</span></button>
-      <button class="choice" onclick="go(7)">אני רוצה להתקדם להרשמה<span class="arrow">←</span></button>
-    </div>
-    <div class="savebox"><button class="savebtn" onclick="savePrefs(this)">💾 שמור את ההעדפות שלי</button> <button class="whatis" onclick="this.nextElementSibling.classList.toggle('on')">מה זה אומר?</button><div class="side">אם תשמור, בפעם הבאה שתיכנס לאתר מהמכשיר הזה נמשיך מאותה נקודה, ולא תצטרך להתחיל מההתחלה. הבחירות שלך (איזו דמות בחרת ומה עניין אותך) נשמרות רק בדפדפן שלך, בלי שם ובלי טלפון. אפשר למחוק בכל רגע.</div></div>
-  </div>
-</section>
-
-<!-- 5ג · מלון: שאלה -->
-<section class="scene" data-r="53" aria-label="המלון">
-  <div class="inner">
-    <p class="round-tag">סיבוב 5 · המלון והיום־יום</p>
-    <h2>אחרי יום של שני אימונים, מה הכי בא לך?</h2>
-    <div class="choices">
-      <button class="choice" onclick="hotel('rest')">מקלחת, שקט ומיטה<span class="arrow">←</span></button>
-      <button class="choice" onclick="hotel('pool')">בריכה עם החבר'ה<span class="arrow">←</span></button>
-      <button class="choice" onclick="hotel('out')">לצאת לראות את פוקט<span class="arrow">←</span></button>
-    </div>
-  </div>
-</section>
-
-<!-- 5ד · מלון: תשובה מותאמת -->
-<section class="scene" data-r="54" aria-label="המלון">
-  <div class="inner">
-    <p class="round-tag">סיבוב 5 · המלון והיום־יום</p>
-    <div class="v" data-v="rest"><h2>יש לך חדר משלך.</h2></div>
-    <div class="v" data-v="pool"><h2>הבריכה כבר מחכה.</h2></div>
-    <div class="v" data-v="out"><h2>פוקט מחכה גם מחוץ לזירה.</h2></div>
-    <div class="perks" id="hoCards"><article class="perk" data-k="rest"><span class="foryou">בשבילך</span><img src="img/room.jpg" alt="חדר פרטי במלון"><div><h3>חדר משלך, במרחק הליכה מהמכון</h3><p>מזגן, מקלחת חמה, טלוויזיה, וייפיי ומקרר. בסוף יום של שני אימונים יש לאן לחזור. ארוחת הבוקר כלולה.</p><a class="vslot" href="https://drive.google.com/file/d/1TDYsMY_d4kylH_plCj6AEqD7AYTTjH8E/view" target="_blank" rel="noopener">🎬 קליפ: סיור בחדר ▶</a></div></article><article class="perk" data-k="pool"><span class="foryou">בשבילך</span><img src="img/pool.jpg" alt="הבריכה במלון"><div><h3>בריכה ומסעדה בתוך המלון</h3><p>שייק, מתנפח והקבוצה, בין אימון הבוקר לאימון הערב.</p><a class="vslot" href="https://drive.google.com/file/d/1gtikVuPQJZv4j_Xlt9LHOK5W8hPtTk47/view" target="_blank" rel="noopener">🎬 קליפ: הבריכה ▶</a></div></article><article class="perk" data-k="out"><span class="foryou">בשבילך</span><img src="img/islands.jpg" alt="סירה בין האיים"><div><h3>איים, טרקטורונים, אומגות וערב קרבות</h3><p>יום שלם בלי אימונים בין האיים, שווקים בערב וערב קרבות לייב. וכשרוצים לחגוג, פאטונג במרחק נסיעה.</p><a class="vslot" href="https://drive.google.com/file/d/1WfRz-B27dpAtKoFo0jOXZTEvAo1of-z7/view" target="_blank" rel="noopener">🎬 קליפ: הסירה ליום האיים ▶</a></div></article></div>
-    <div class="choices">
-      <button class="choice primary" onclick="seen.h=1;seen.t?go(55):go(51)">ועכשיו: האימונים<span class="arrow">←</span></button>
-      <button class="choice" onclick="go(7)">אני רוצה להתקדם להרשמה<span class="arrow">←</span></button>
-    </div>
-    <div class="savebox"><button class="savebtn" onclick="savePrefs(this)">💾 שמור את ההעדפות שלי</button> <button class="whatis" onclick="this.nextElementSibling.classList.toggle('on')">מה זה אומר?</button><div class="side">אם תשמור, בפעם הבאה שתיכנס לאתר מהמכשיר הזה נמשיך מאותה נקודה, ולא תצטרך להתחיל מההתחלה. הבחירות שלך (איזו דמות בחרת ומה עניין אותך) נשמרות רק בדפדפן שלך, בלי שם ובלי טלפון. אפשר למחוק בכל רגע.</div></div>
-  </div>
-</section>
-
-<!-- 5ה · סיום הפיצול -->
-<section class="scene" data-r="55" aria-label="סיבוב 5">
-  <div class="inner">
-    <p class="round-tag">סיבוב 5</p>
-    <h2>עכשיו אתה יודע מה מחכה לך שם.</h2>
-    <p class="lead">גם: צילומים באימונים ובפעילויות, ערכת לוחם במתנה, ומפגש הכנה בארץ לפני הטיסה.</p>
-    <div class="choices">
-      <button class="choice primary" onclick="go(7)">אני רוצה להתקדם להרשמה<span class="arrow">←</span></button>
-      <button class="choice" onclick="go(6)">על מה אני משלם בעצם?<span class="arrow">←</span></button>
-    </div>
-  </div>
-</section>
-
-<!-- 6 · סיבוב 6: על מה משלמים באמת -->
-<section class="scene" data-r="6" aria-label="סיבוב 6">
-  <div class="bg"><img src="img/hotelbg.jpg" alt=""></div>
-  <div class="inner">
-    <p class="round-tag">סיבוב 6 · על מה אתה משלם</p>
-    <h2>על מי שאתה כשאתה נוחת בחזרה.</h2>
-    <p class="lead">החדר והאימונים הם רק הדרך. מה שלוקחים הביתה זה תחושה שעשית משהו שלא האמנת שתעשה, גוף שזוכר את זה עוד שנים, ועשרה ימים של שקט אמיתי מהטלפון, מהעבודה ומהרעש.</p>
-    <div class="proof face"><img src="img/yehonatan.jpg" alt="יהונתן"><div>"אני בספק שהייתי קופץ למים עמוקים כל כך, אם הקבוצה לא הייתה זורקת אותי"<cite>יהונתן, טיול 11 · <a class="tlink" href="https://youtu.be/Q9ZLF480T8k" target="_blank" rel="noopener">לראות אותו מספר ▶</a></cite></div></div>
-    <div class="proof face"><img src="img/shahar.jpg" alt="שחר"><div>שחר הגיע ברמה 5–6 ויצא ב-7 ומעלה. לדבריו, בארץ זה היה לוקח לו חצי שנה.<cite>שחר · <a class="tlink" href="https://youtu.be/6uQUtEQBJDg" target="_blank" rel="noopener">לראות אותו מספר ▶</a></cite></div></div>
-    <a class="video" href="https://youtube.com/shorts/OXlpQVj4LBU" target="_blank" rel="noopener" aria-label="סרטון: לימור חוזרת חזקה"><img src="img/v_break1.jpg" alt="לימור בראיון"><span class="play">▶ לימור חוזרת חזקה</span></a>
-    <div class="choices">
-      <button class="choice primary" onclick="go(7)">אני מוכן. איך נרשמים?<span class="arrow">←</span></button>
-    </div>
-  <div class="savebox"><button class="savebtn" onclick="savePrefs(this)">💾 שמור את ההעדפות שלי</button> <button class="whatis" onclick="this.nextElementSibling.classList.toggle('on')">מה זה אומר?</button><div class="side">אם תשמור, בפעם הבאה שתיכנס לאתר מהמכשיר הזה נמשיך מאותה נקודה, ולא תצטרך להתחיל מההתחלה. הבחירות שלך (איזו דמות בחרת ומה עניין אותך) נשמרות רק בדפדפן שלך, בלי שם ובלי טלפון. אפשר למחוק בכל רגע.</div></div>
-  </div>
-</section>
-
-<!-- 7 · הפעמון: הרשמה או שיחה -->
-<section class="scene" data-r="7" aria-label="הרשמה">
-  <div class="inner">
-    <p class="round-tag">הפעמון</p>
-    <h2>מישהו כמוך יכול להיכנס.</h2>
-    <p class="lead">שתי דרכים להמשיך, מה שנוח לך:</p>
-    <div class="choices">
-      <a class="choice primary" href="#" onclick="return false">להתחיל הרשמה<small>משאירים פרטים, ודמי הרישום (1,000 ₪) הם חלק מהמחיר</small><span class="arrow">←</span></a>
-      <a class="choice" href="#" onclick="return false">קודם שיחה של רבע שעה עם עדן<small>שיחת התאמה בטלפון או בווידאו. לא שיחת מכירה.</small><span class="arrow">←</span></a>
-    </div>
-    <p class="lead" style="font-size:16px;color:var(--ash)">הטיול הבא מתבשל ומחכה לכם. יוצאים כמה פעמים בשנה.</p>
-  </div>
-</section>
-
-</main>
-
-<script>
-let cur=0,last=0,path='beginner';
-function pick(p){path=p;go(1)}
-function go(n){
-  last=n;
-  document.querySelectorAll('.scene').forEach(s=>{const r=+s.dataset.r, p=s.dataset.p; s.classList.toggle('on', r===n && (!p || p===path));});
-  document.querySelectorAll('.rounds i').forEach((d,i)=>d.classList.toggle('on',n>0&&i<Math.min(n>=50?5:n,6)));
-  document.querySelectorAll('.side').forEach(s=>s.classList.remove('on'));
-  cur=n;scrollTo(0,0);
+// ---------- ניווט ----------
+function pickPath(p){S.path=p;S.asked={};if(!st.paths.includes(p))st.paths.push(p);saveStats();go('s1')}
+function go(id,noPush){if(!noPush&&cur!==id)hist.push(cur);cur=id;render()}
+function back(){if(!hist.length)return;st.backs++;saveStats();cur=hist.pop();render()}
+function jumpStage(i){const first=['s1','s2','s3','s4','s5','s6'][i];if(i>=maxStage())return;st.jumps++;saveStats();go(first)}
+let reached=0;function maxStage(){return reached+1}
+function side(id){const e=document.getElementById(id);if(e)e.classList.toggle('on')}
+function render(){
+  const sc=SC[cur];reached=Math.max(reached,sc.stage);
+  const btns=(sc.btns?sc.btns():[]).map((b,i)=>`<button class="choice${b.p?' primary':''}${b.rec?' isrec':''}" data-i="${i}">${b.rec?'<span class="rec">מומלץ בשבילך</span>':''}${b.t}${b.s?`<small>${b.s}</small>`:''}<span class="arrow">←</span></button>`).join('');
+  const bg=sc.bg?`<div class="bg"><img src="img/${sc.bg()}" alt=""></div>`:'';
+  document.getElementById('stage').innerHTML=`<section class="scene on">${bg}<div class="inner">${sc.render()}${btns?`<div class="choices">${btns}</div>`:''}${sc.extra?sc.extra():''}${sc.save?SAVE:''}<div class="side" id="demo">במוקאפ הכפתור הזה עוד לא מחובר.</div></div></section>`;
+  const list=sc.btns?sc.btns():[];document.querySelectorAll('#stage .choices .choice').forEach(el=>el.onclick=()=>{const b=list[+el.dataset.i];typeof b.go==='function'?b.go():go(b.go)});
+  // שלבים
+  document.getElementById('stages').innerHTML=STAGES.map((n,i)=>{const cls=cur==='gate'?'':(i<sc.stage?'done':(i===sc.stage?'now':''));return `<button class="stg ${cls}" ${cls==='done'?`onclick="jumpStage(${i})"`:'disabled'}><i></i><span>${n}</span></button>`}).join('');
+  document.getElementById('backbtn').style.visibility=hist.length?'visible':'hidden';
+  if(cur==='gate'&&localStorage.getItem('skb_journey'))document.getElementById('welcome').classList.add('on');
+  scrollTo(0,0);
 }
-function side(id){document.getElementById(id).classList.toggle('on')}
-let seen={t:0,h:0}, ans={};
-function showV(r,v){document.querySelectorAll('[data-r="'+r+'"] .v').forEach(e=>e.classList.toggle('on',e.dataset.v===v))}
-
-const GOALS={improve:['t','מעולה. אז נתחיל מהאימונים.'],thai:['h','מעולה. אז נתחיל ממה שקורה מחוץ לזירה.'],reset:['h','מעולה. אז נתחיל מהשקט: המלון והיום־יום.'],people:['t','מעולה. אז נתחיל מהקבוצה.']};
-function goal(g){ans.goal=g;const [b,h]=GOALS[g];document.getElementById('goalH').textContent=h;
-  const box=document.getElementById('splitBtns');[...box.children].forEach(x=>x.classList.toggle('isrec',x.dataset.b===b));
-  box.prepend(box.querySelector('[data-b="'+b+'"]'));go(50)}
-function order(boxId,key){const box=document.getElementById(boxId);if(!box)return;[...box.children].forEach(c=>c.classList.toggle('mine',c.dataset.k===key));const m=box.querySelector('[data-k="'+key+'"]');if(m)box.prepend(m)}
-function fit(v){order('trCards',{good:'gym',build:'gym',inj:''}[v]||(ans.goal==='people'?'group':''));ans.fit=v;showV(52,v);go(52);showV(52,v)}
-function hotel(v){order('hoCards',v);ans.hotel=v;showV(54,v);go(54);showV(54,v)}
-function savePrefs(b){const keep={path,last,seen,hotel:ans.hotel,fit:ans.fit==='inj'?undefined:ans.fit};localStorage.setItem('skb_journey',JSON.stringify(keep));document.querySelectorAll('.savebtn').forEach(x=>{if(x.closest('.savebox')){x.textContent='✓ נשמר';x.classList.add('done')}})}
-function resume(){const s=JSON.parse(localStorage.getItem('skb_journey')||'null');if(!s)return;path=s.path;seen=s.seen||seen;ans.hotel=s.hotel;ans.fit=s.fit;if(s.fit)showV(52,s.fit);if(s.hotel)showV(54,s.hotel);go(s.last)}
+const SAVE=`<div class="savebox"><button class="savebtn" onclick="savePrefs(this)">💾 שמור את ההעדפות שלי</button> <button class="whatis" onclick="this.nextElementSibling.classList.toggle('on')">מה זה אומר?</button><div class="side">אם תשמור, בפעם הבאה שתיכנס לאתר מהמכשיר הזה תמשיך מאותה נקודה, בלי להתחיל מההתחלה. נשמר רק בדפדפן שלך: איזו דמות בחרת ומה עניין אותך. בלי שם ובלי טלפון. אפשר למחוק בכל רגע.</div></div>`;
+function savePrefs(b){localStorage.setItem('skb_journey',JSON.stringify({cur,hist,S:{...S,fit:S.fit==='inj'?null:S.fit}}));b.textContent='✓ נשמר';b.classList.add('done')}
+function resume(){const s=JSON.parse(localStorage.getItem('skb_journey')||'null');if(!s)return;Object.assign(S,s.S);hist=s.hist||[];cur=s.cur;render()}
 function forget(){localStorage.removeItem('skb_journey');document.getElementById('welcome').classList.remove('on')}
-if(localStorage.getItem('skb_journey'))document.getElementById('welcome').classList.add('on');
+render();
 </script>
-</body>
-</html>
+</body></html>
