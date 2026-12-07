@@ -139,7 +139,7 @@ a.choice{text-decoration:none}
 .ftr.pop{animation:pop .6s}@keyframes pop{40%{transform:scale(1.12)}}
 .ftr.jump .ftr-art{transform:translateY(-10px)}
 .ftr:not(.open)::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:var(--tchelet)}
-#stage{padding-bottom:110px}
+#stage{padding-bottom:30px}
 
 .jreels{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scroll-snap-type:x mandatory}
 .jreel{position:relative;flex:0 0 44%;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#111;cursor:pointer;scroll-snap-align:start}
@@ -153,6 +153,20 @@ a.choice{text-decoration:none}
 .half-card{background:#121212;border:1px solid var(--tchelet);border-radius:20px;padding:22px;max-width:360px;text-align:center;animation:pop .5s}
 .half-card h3{font-size:24px;font-weight:800;margin-top:12px}.half-card p{font-size:16px;margin:8px 0 16px;color:#ECE8E0d9}
 .facts b{color:var(--bone)}
+
+.comp{display:flex;align-items:flex-end;gap:10px;margin-top:26px}
+.comp-art{width:84px;height:104px;flex:none;border-radius:14px;background-repeat:no-repeat;background-color:#0b0b0b;border:1px solid #5FB2F755;animation:hop .6s ease}
+.comp-art.evo{background-size:cover;background-position:center 30%;width:96px;height:128px}
+.comp-art.up{animation:evo 1.2s ease}@keyframes evo{0%{filter:brightness(3) drop-shadow(0 0 20px #5FB2F7);transform:scale(.8)}60%{transform:scale(1.1)}100%{filter:none;transform:none}}
+.lvup{position:absolute;bottom:-22px;inset-inline-start:0;white-space:nowrap;font-size:12px;font-weight:800;color:var(--tchelet)}
+.comp-art{position:relative}
+@keyframes hop{0%{transform:translateY(14px);opacity:0}60%{transform:translateY(-6px);opacity:1}100%{transform:none}}
+.comp.go .comp-art{transform:translateY(-8px) rotate(-3deg);transition:.2s}
+.bubble{position:relative;background:#121212;border:1px solid #fff2;border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:14px;line-height:1.35}
+.bubble b{display:block;font-size:12px;color:var(--tchelet)}.bubble em{display:block;font-style:normal;margin-top:3px}
+.bubble .who{display:block;margin-top:4px;font-size:12px}.bubble .who button{background:#5FB2F722;border:1px solid var(--tchelet);color:var(--bone);border-radius:999px;padding:1px 9px;margin-inline-start:4px;font:inherit;font-size:12px}
+.comp + .choices{margin-top:12px}
+.comp.st2 .comp-art{box-shadow:0 0 14px #5FB2F7}.comp.st5 .comp-art{box-shadow:0 0 22px #5FB2F7}
 </style></head><body>
 <header class="top">
   <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
@@ -161,7 +175,7 @@ a.choice{text-decoration:none}
 <nav class="navbar" aria-label="השלבים"><div id="stages"></div><button id="backbtn" onclick="back()">→ חזרה / לשנות את התשובה</button></nav>
 <main id="stage"></main>
 <div class="half" id="half" onclick="if(event.target===this)this.classList.remove('on')"></div>
-<aside class="ftr" id="hero" onclick="if(!event.target.closest('button'))heroToggle()" aria-label="הלוחם שלך"></aside>
+<aside id="hero" hidden></aside>
 <div class="me" id="me" onclick="if(event.target===this)closeMe()"><div class="me-card"><div class="me-head"><h3>התשובות שלי</h3><button onclick="closeMe()" aria-label="סגירה">✕</button></div><p class="muted" style="font-size:14px">מה סיפרת לי עד עכשיו. אפשר לשנות כל תשובה כאן, בלי לעבור שוב על הכול.</p><div id="meBody"></div></div></div>
 <script>// ===== מנוע המסע: מסכים, שלבים, היסטוריה =====
 const STAGES=['איזה לוחם אתה','האם זה בשבילך','לאן אפשר להגיע','ככה זה נראה אצלנו','על מה משלמים','הפעמון'];
@@ -316,7 +330,7 @@ function gear(){const g=[];const n=Object.keys(S.asked||{});
  if(S.eve)g.push([{rest:'🛏️',pool:'🏊',out:'🛵'}[S.eve],{rest:'אוהב שקט',pool:'בריכה עם החבר\'ה',out:'יוצא לראות'}[S.eve]]);
  return g}
 let lastGear=0;
-function renderHero(){const h=document.getElementById('hero');if(!S.path||cur==='gate'){h.classList.remove('on');return}
+function renderHero(){return;const h=document.getElementById('hero');if(!S.path||cur==='gate'){h.classList.remove('on');return}
  const g=gear(),lvl=Math.min(6,(SC[cur]?SC[cur].stage:0)+1);
  const side=S.who==='f'?'right':(S.who==='m'?'left':'center');
  h.className='ftr on lvl'+lvl+(S.fit==='good'?' strong':'')+(S.fit==='inj'?' hurt':'')+(cur==='s6'?' ready':'');
@@ -332,6 +346,19 @@ let halfShown=false;
 function halfway(){if(halfShown||!SC[cur]||SC[cur].stage<3)return;halfShown=true;const g=gear();
  const d=document.getElementById('half');d.innerHTML=`<div class="half-card"><div class="ftr-art" style="background-image:url(img/chars/${S.path}.jpg);background-size:cover;width:90px;height:112px;margin:0 auto"></div><h3>הלוחם שלך כמעט מלא</h3><p>עברת חצי מהדרך. מהתשובות שלך אני כבר מתחיל לבנות לך מסלול שמתאים לך: ${g.slice(1).map(x=>x[1]).join(' · ')}.</p><button class="btn" onclick="document.getElementById('half').classList.remove('on')">יאללה, ממשיכים</button></div>`;d.classList.add('on')}
 
+
+// ---------- הלוחם שלך ברגע הבחירה ----------
+const EVO={released_m:1}; // דפי התפתחות קיימים: img/evo/<path>_<m|f>_<0-5>.jpg
+let lastEvo=null;
+function evoState(){if(cur==='s5'||cur==='s6')return 5;if(S.fit==='good')return 2;if(S.fit==='inj')return 3;if(S.fit==='build')return 4;if(Object.keys(S.asked||{}).length)return 1;return 0}
+const LINES=['נו, מה בוחרים?','הלוחם שלך מחכה לך.','מה אתה אומר?','תבחר, ואני מתעדכן.'];
+function compHTML(){if(!S.path||cur==='gate')return '';const st=evoState(),key=S.path+'_'+S.who,lvl=(SC[cur]?SC[cur].stage:0)+1;
+ const evoOn=EVO[key];const changed=evoOn&&lastEvo!==null&&lastEvo!==st;if(evoOn)lastEvo=st;
+ const art=evoOn?`<div class="comp-art evo${changed?' up':''}" style="background-image:url(img/evo/${key}_${st}.jpg)">${changed?'<span class="lvup">✦ הלוחם שלך התפתח</span>':''}</div>`
+  :`<div class="comp-art" style="background-image:url(img/chars/${S.path}.jpg);background-position:${S.who==='f'?'right':S.who==='m'?'left':'center'} 25%;background-size:${S.who?'200% auto':'cover'}"></div>`;
+ const g=gear().slice(1).map(x=>x[0]).join(' ');
+ return `<div class="comp st${st}">${art}<div class="bubble"><b>הלוחם שלך · רמה ${lvl}</b><span>${LINES[lvl%LINES.length]}</span>${g?`<em>${g}</em>`:''}${S.who?'':`<span class="who">מי מהשניים אתה? <button onclick="S.who='m';render()">הוא</button><button onclick="S.who='f';render()">היא</button></span>`}</div></div>`}
+
 // ---------- ניווט ----------
 function pickPath(p){S.path=p;S.asked={};if(!st.paths.includes(p))st.paths.push(p);saveStats();go('s1')}
 function go(id,noPush){if(!noPush&&cur!==id)hist.push(cur);cur=id;render()}
@@ -343,8 +370,8 @@ function render(){
   const sc=SC[cur];reached=Math.max(reached,sc.stage);
   const btns=(sc.btns?sc.btns():[]).map((b,i)=>`<button class="choice${b.p?' primary':''}${b.rec?' isrec':''}" data-i="${i}">${b.rec?'<span class="rec">מומלץ בשבילך</span>':''}${b.t}${b.s?`<small>${b.s}</small>`:''}<span class="arrow">←</span></button>`).join('');
   const bg=sc.bg?`<div class="bg"><img src="img/${sc.bg()}" alt=""></div>`:'';
-  document.getElementById('stage').innerHTML=`<section class="scene on">${bg}<div class="inner">${sc.render()}${btns?`<div class="choices">${btns}</div>`:''}${sc.extra?sc.extra():''}${sc.save?SAVE:''}<div class="side" id="demo">במוקאפ הכפתור הזה עוד לא מחובר.</div></div></section>`;
-  const list=sc.btns?sc.btns():[];document.querySelectorAll('#stage .choices .choice').forEach(el=>el.onclick=()=>{const hh=document.getElementById('hero');hh.classList.add('jump');setTimeout(()=>hh.classList.remove('jump'),350);const b=list[+el.dataset.i];typeof b.go==='function'?b.go():go(b.go)});
+  document.getElementById('stage').innerHTML=`<section class="scene on">${bg}<div class="inner">${sc.render()}${btns?compHTML()+`<div class="choices">${btns}</div>`:''}${sc.extra?sc.extra():''}${sc.save?SAVE:''}<div class="side" id="demo">במוקאפ הכפתור הזה עוד לא מחובר.</div></div></section>`;
+  const list=sc.btns?sc.btns():[];document.querySelectorAll('#stage .choices .choice').forEach(el=>el.onclick=()=>{const c=document.querySelector('#stage .comp');if(c)c.classList.add('go');const b=list[+el.dataset.i];typeof b.go==='function'?b.go():go(b.go)});
   // שלבים
   document.getElementById('stages').innerHTML=STAGES.map((n,i)=>{const cls=cur==='gate'&&!reached?'':(i===sc.stage&&cur!=='gate'?'now':(i<=reached?'done':''));return `<button class="stg ${cls}" ${cls==='done'?`onclick="jumpStage(${i})"`:'disabled'}><i></i><span>${n}</span></button>`}).join('');
   document.getElementById('backbtn').style.visibility=hist.length?'visible':'hidden';
