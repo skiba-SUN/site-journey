@@ -123,7 +123,7 @@ a.choice{text-decoration:none}
 <main id="stage"></main>
 <div class="me" id="me" onclick="if(event.target===this)closeMe()"><div class="me-card"><div class="me-head"><h3>התשובות שלי</h3><button onclick="closeMe()" aria-label="סגירה">✕</button></div><p class="muted" style="font-size:14px">מה סיפרת לי עד עכשיו. אפשר לשנות כל תשובה כאן, בלי לעבור שוב על הכול.</p><div id="meBody"></div></div></div>
 <script>// ===== מנוע המסע: מסכים, שלבים, היסטוריה =====
-const STAGES=['מי אתה','השאלה שלך','לאן אפשר להגיע','ככה זה נראה','על מה משלמים','הפעמון'];
+const STAGES=['איזה לוחם אתה','האם זה בשבילך','לאן אפשר להגיע','ככה זה נראה אצלנו','על מה משלמים','הפעמון'];
 const S={path:null,goal:null,fit:null,eve:null,seen:{t:0,h:0},asked:{}};
 let hist=[], cur='gate';
 const st=JSON.parse(localStorage.getItem('skb_stats')||'{"backs":0,"jumps":0,"paths":[],"visits":0}');st.visits++;saveStats();
@@ -232,7 +232,7 @@ s4z:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]}</p><h2>את שני ה
 s5:{stage:4,bg:()=>'hotelbg.jpg',render:()=>{const g={improve:'על הבעיטה שתצא לך אחרי עשרה ימים, ועל מי שמסתכל עליה מהצד.',thai:'על תאילנד מבפנים, עם מי שכבר מכיר אותה, בלי לסדר כלום לבד.',reset:'על עשרה ימים שבהם הראש עסוק רק בדבר אחד.',people:'על קבוצה שמתחילה כזרים ונגמרת בחבר\'ה.'}[S.goal||'improve'];
   return `<p class="round-tag">${STAGES[4]}</p><h2>על מה אתה משלם, בעצם?</h2><p class="lead">${g}</p><p class="lead">החדר והאימונים הם רק הדרך. מה שלוקחים הביתה זה שעשית משהו שלא האמנת שתעשה.</p>`+proof('"אני בספק שהייתי קופץ למים עמוקים כל כך, אם הקבוצה לא הייתה זורקת אותי"','יהונתן, טיול 11','yehonatan.jpg','https://youtu.be/Q9ZLF480T8k')+`<div class="price"><div class="big">9,000 ₪ <small>לא כולל טיסה</small></div>${facts(['2 אימונים ביום עם מאמנים תאילנדים','חדר פרטי, וארוחת בוקר במלון','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה','קבוצה ישראלית של עד 16 איש','אטרקציות, ואנים מהשדה, צילומים וערכת לוחם'])}</div>`},
   btns:()=>[B('אני מוכן. איך מתחילים?','מה תקבל: שתי דרכים להמשיך, בקצב שלך','s6',1)],save:1},
-s6:{stage:5,render:()=>`<p class="round-tag">${STAGES[5]}</p><h2>מישהו כמוך יכול להיכנס.</h2><p class="lead">נשאר רק לבדוק שזה מתאים לך עכשיו. שתי דרכים:</p>`,
+s6:{stage:5,render:()=>`<p class="round-tag">${STAGES[5]}</p><h2>הפעמון מצלצל. הסיבוב הראשון שלך מתחיל.</h2><p class="lead">בזירה, הפעמון לא מסמן את הסוף. הוא מסמן את ההתחלה. מכאן אנחנו ממשיכים ביחד, ובודקים שזה מתאים לך עכשיו. שתי דרכים:</p>`,
   btns:()=>[B('להתחיל הרשמה','מה תיתן: שם וטלפון. דמי הרישום (1,000 ₪) הם חלק מהמחיר',()=>alert0(),1),B('קודם שיחה של רבע שעה עם עדן','מה תקבל: שיחת התאמה בטלפון או בווידאו. זו לא שיחת מכירה',()=>alert0())],
   extra:()=>`<p class="lead" style="font-size:16px;color:var(--ash)">הטיול הבא מתבשל ומחכה לכם. יוצאים כמה פעמים בשנה.</p>`}
 };
