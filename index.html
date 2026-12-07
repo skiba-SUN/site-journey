@@ -121,6 +121,25 @@ a.choice{text-decoration:none}
 .video.playing{aspect-ratio:9/16;max-height:78svh;cursor:default}.video.playing iframe{width:100%;height:100%;border:0}
 .album{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scroll-snap-type:x mandatory}
 .album img{flex:0 0 46%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;scroll-snap-align:start}
+
+.ftr{position:fixed;bottom:14px;inset-inline-start:12px;z-index:60;display:none;gap:10px;align-items:flex-end;background:#0b0b0be6;border:1px solid #5FB2F755;border-radius:18px;padding:8px;max-width:calc(100% - 24px);backdrop-filter:blur(6px);cursor:pointer;transition:transform .2s}
+.ftr.on{display:flex}
+.ftr-art{position:relative;width:64px;height:80px;border-radius:12px;background-repeat:no-repeat;flex:none;transition:filter .4s,transform .3s}
+.ftr.lvl2 .ftr-art{filter:drop-shadow(0 0 3px #5FB2F7)}.ftr.lvl3 .ftr-art{filter:drop-shadow(0 0 5px #5FB2F7)}.ftr.lvl4 .ftr-art{filter:drop-shadow(0 0 8px #5FB2F7)}.ftr.lvl5 .ftr-art{filter:drop-shadow(0 0 11px #5FB2F7)}.ftr.lvl6 .ftr-art{filter:drop-shadow(0 0 15px #5FB2F7) brightness(1.1)}
+.ftr.strong .ftr-art{transform:scale(1.08)}
+.ftr .band,.ftr .flex,.ftr .glove{position:absolute;font-size:20px}.ftr .band{bottom:4px;inset-inline-start:4px}.ftr .flex{top:-8px;inset-inline-end:-8px}.ftr .glove{top:-10px;inset-inline-start:-8px;animation:bob 1s infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+.ftr-meta{display:none;min-width:0}.ftr.open .ftr-meta{display:block}
+.ftr-meta b{font-size:14px}.ftr-meta small{font-size:11px;color:var(--ash)}
+.lvlbar{height:5px;background:#333;border-radius:3px;margin:4px 0 2px;width:150px}.lvlbar i{display:block;height:100%;background:var(--tchelet);border-radius:3px;transition:width .5s}
+.gear{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-width:230px}.gear span{font-size:11px;background:#ffffff12;border-radius:999px;padding:2px 7px}
+.gear span.new{background:#5FB2F744;animation:pulse 1s 2}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.who{font-size:12px;margin-top:6px}.who button{background:#5FB2F722;border:1px solid var(--tchelet);color:var(--bone);border-radius:999px;padding:1px 9px;margin-inline-start:4px;font:inherit;font-size:12px}
+.ftr.pop{animation:pop .6s}@keyframes pop{40%{transform:scale(1.12)}}
+.ftr.jump .ftr-art{transform:translateY(-10px)}
+.ftr:not(.open)::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:var(--tchelet)}
+#stage{padding-bottom:110px}
 </style></head><body>
 <header class="top">
   <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
@@ -128,6 +147,7 @@ a.choice{text-decoration:none}
 </header>
 <nav class="navbar" aria-label="השלבים"><div id="stages"></div><button id="backbtn" onclick="back()">→ חזרה / לשנות את התשובה</button></nav>
 <main id="stage"></main>
+<aside class="ftr" id="hero" onclick="if(!event.target.closest('button'))heroToggle()" aria-label="הלוחם שלך"></aside>
 <div class="me" id="me" onclick="if(event.target===this)closeMe()"><div class="me-card"><div class="me-head"><h3>התשובות שלי</h3><button onclick="closeMe()" aria-label="סגירה">✕</button></div><p class="muted" style="font-size:14px">מה סיפרת לי עד עכשיו. אפשר לשנות כל תשובה כאן, בלי לעבור שוב על הכול.</p><div id="meBody"></div></div></div>
 <script>// ===== מנוע המסע: מסכים, שלבים, היסטוריה =====
 const STAGES=['איזה לוחם אתה','האם זה בשבילך','לאן אפשר להגיע','ככה זה נראה אצלנו','על מה משלמים','הפעמון'];
@@ -264,6 +284,29 @@ function openMe(){const asked=S.path?P[S.path].qs.filter(q=>S.asked[q[0]]).map(q
 function closeMe(){document.getElementById('me').classList.remove('on')}
 function setAns(k,v){S[k]=v||null;if(k==='path'){S.asked={}}st.changes=(st.changes||0)+1;saveStats();render();openMe()}
 
+
+// ---------- הלוחם שלך: דמות שמתפתחת עם התשובות ----------
+S.who=S.who||null;
+function gear(){const g=[];const n=Object.keys(S.asked||{});
+ if(S.path)g.push(['🥋',{beginner:'מתחיל מאפס',trainee:'מתאמן בארץ',released:'אחרי שחרור',returning:'חוזר'}[S.path]]);
+ if(S.asked&&S.asked.alone)g.push(['🤝','לא לבד']);
+ if(n.length)g.push(['❓',n.length+' שאלות נענו']);
+ if(S.goal)g.push([{improve:'🎯',thai:'🏝️',reset:'🧘',people:'👥'}[S.goal],GOALS[S.goal][0]]);
+ if(S.fit==='good')g.push(['💪','בכושר']);if(S.fit==='build')g.push(['🔥','בונה כושר']);if(S.fit==='inj')g.push(['🩹','שומר על פציעה']);
+ if(S.eve)g.push([{rest:'🛏️',pool:'🏊',out:'🛵'}[S.eve],{rest:'אוהב שקט',pool:'בריכה עם החבר\'ה',out:'יוצא לראות'}[S.eve]]);
+ return g}
+let lastGear=0;
+function renderHero(){const h=document.getElementById('hero');if(!S.path||cur==='gate'){h.classList.remove('on');return}
+ const g=gear(),lvl=Math.min(6,(SC[cur]?SC[cur].stage:0)+1);
+ const side=S.who==='f'?'right':(S.who==='m'?'left':'center');
+ h.className='ftr on lvl'+lvl+(S.fit==='good'?' strong':'')+(S.fit==='inj'?' hurt':'')+(cur==='s6'?' ready':'');
+ h.innerHTML=`<div class="ftr-art" style="background-image:url(img/chars/${S.path}.jpg);background-position:${side} 30%;${S.who?'background-size:200% auto':'background-size:cover'}">${S.fit==='inj'?'<span class="band">🩹</span>':''}${S.fit==='good'?'<span class="flex">💪</span>':''}${cur==='s6'?'<span class="glove">🥊</span>':''}</div>
+ <div class="ftr-meta"><b>הלוחם שלך</b><div class="lvlbar"><i style="width:${lvl/6*100}%"></i></div><small>רמה ${lvl} מתוך 6</small>
+ ${S.who?'':`<div class="who">מי מהשניים אתה? <button onclick="S.who='m';renderHero()">הוא</button><button onclick="S.who='f';renderHero()">היא</button></div>`}
+ <div class="gear">${g.map(([i,l],k)=>`<span class="${k>=lastGear?'new':''}" title="${l}">${i} ${l}</span>`).join('')}</div></div>`;
+ if(g.length>lastGear){h.classList.add('pop','open');setTimeout(()=>h.classList.remove('pop'),700);clearTimeout(window.__ht);window.__ht=setTimeout(()=>h.classList.remove('open'),2600)}lastGear=g.length}
+function heroToggle(){document.getElementById('hero').classList.toggle('open')}
+
 // ---------- ניווט ----------
 function pickPath(p){S.path=p;S.asked={};if(!st.paths.includes(p))st.paths.push(p);saveStats();go('s1')}
 function go(id,noPush){if(!noPush&&cur!==id)hist.push(cur);cur=id;render()}
@@ -276,12 +319,12 @@ function render(){
   const btns=(sc.btns?sc.btns():[]).map((b,i)=>`<button class="choice${b.p?' primary':''}${b.rec?' isrec':''}" data-i="${i}">${b.rec?'<span class="rec">מומלץ בשבילך</span>':''}${b.t}${b.s?`<small>${b.s}</small>`:''}<span class="arrow">←</span></button>`).join('');
   const bg=sc.bg?`<div class="bg"><img src="img/${sc.bg()}" alt=""></div>`:'';
   document.getElementById('stage').innerHTML=`<section class="scene on">${bg}<div class="inner">${sc.render()}${btns?`<div class="choices">${btns}</div>`:''}${sc.extra?sc.extra():''}${sc.save?SAVE:''}<div class="side" id="demo">במוקאפ הכפתור הזה עוד לא מחובר.</div></div></section>`;
-  const list=sc.btns?sc.btns():[];document.querySelectorAll('#stage .choices .choice').forEach(el=>el.onclick=()=>{const b=list[+el.dataset.i];typeof b.go==='function'?b.go():go(b.go)});
+  const list=sc.btns?sc.btns():[];document.querySelectorAll('#stage .choices .choice').forEach(el=>el.onclick=()=>{const hh=document.getElementById('hero');hh.classList.add('jump');setTimeout(()=>hh.classList.remove('jump'),350);const b=list[+el.dataset.i];typeof b.go==='function'?b.go():go(b.go)});
   // שלבים
   document.getElementById('stages').innerHTML=STAGES.map((n,i)=>{const cls=cur==='gate'&&!reached?'':(i===sc.stage&&cur!=='gate'?'now':(i<=reached?'done':''));return `<button class="stg ${cls}" ${cls==='done'?`onclick="jumpStage(${i})"`:'disabled'}><i></i><span>${n}</span></button>`}).join('');
   document.getElementById('backbtn').style.visibility=hist.length?'visible':'hidden';
   if(cur==='gate'&&localStorage.getItem('skb_journey'))document.getElementById('welcome').classList.add('on');
-  scrollTo(0,0);
+  renderHero();scrollTo(0,0);
 }
 const SAVE=`<div class="savebox"><button class="savebtn" onclick="savePrefs(this)">💾 שמור את ההעדפות שלי</button> <button class="whatis" onclick="this.nextElementSibling.classList.toggle('on')">מה זה אומר?</button><div class="side">אם תשמור, בפעם הבאה שתיכנס לאתר מהמכשיר הזה תמשיך מאותה נקודה, בלי להתחיל מההתחלה. נשמר רק בדפדפן שלך: איזו דמות בחרת ומה עניין אותך. בלי שם ובלי טלפון. אפשר למחוק בכל רגע.</div></div>`;
 function savePrefs(b){localStorage.setItem('skb_journey',JSON.stringify({cur,hist,S:{...S,fit:S.fit==='inj'?null:S.fit}}));b.textContent='✓ נשמר';b.classList.add('done')}
