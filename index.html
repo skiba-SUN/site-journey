@@ -167,6 +167,9 @@ a.choice{text-decoration:none}
 .bubble .who{display:block;margin-top:4px;font-size:12px}.bubble .who button{background:#5FB2F722;border:1px solid var(--tchelet);color:var(--bone);border-radius:999px;padding:1px 9px;margin-inline-start:4px;font:inherit;font-size:12px}
 .comp + .choices{margin-top:12px}
 .comp.st2 .comp-art{box-shadow:0 0 14px #5FB2F7}.comp.st5 .comp-art{box-shadow:0 0 22px #5FB2F7}
+
+.char{position:relative}.pick2{display:none;position:absolute;inset:0;background:#000c;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:16px}
+.char.ask .pick2{display:flex}.pick2 em{font-style:normal;font-weight:800}.pick2 button{min-width:110px;min-height:44px;border-radius:999px;border:0;background:var(--tchelet);color:#000;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
 </style></head><body>
 <header class="top">
   <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
@@ -239,7 +242,7 @@ const SC={
 gate:{stage:0,render:()=>`<p class="round-tag">בחר את הלוחם שלך</p><h1>מי אתה עכשיו?</h1>
   <div class="welcome" id="welcome">ברוך שובך 👋 שמרתי איפה עצרת. <button class="savebtn" onclick="resume()">להמשיך מאותה נקודה</button> <button class="whatis" onclick="forget()">להתחיל מחדש</button></div>
   <p class="lead">ארבעה סוגים של אנשים מגיעים איתי לתאילנד. בחר את מי שהכי דומה לך, וממנו נמשיך.</p>
-  <div class="chars">${[['beginner','אף פעם לא התאמנתי','אבל משהו בזה לא עוזב אותי'],['trainee','מתאמן בארץ, רוצה את הקפיצה','התקדמתי, ונתקעתי'],['released','השתחררתי, מחפש משהו אחר','כל העולם פתוח עכשיו'],['returning','כבר הייתי, רוצה לחזור','משהו שם קורא לי שוב']].map(([k,b,s])=>`<button class="char" onclick="pickPath('${k}')"><img src="img/chars/${k}.jpg" alt="${b}"><b>${b}</b><small>${s}</small></button>`).join('')}</div>`},
+  <div class="chars">${[['beginner','אף פעם לא התאמנתי','אבל משהו בזה לא עוזב אותי'],['trainee','מתאמן בארץ, רוצה את הקפיצה','התקדמתי, ונתקעתי'],['released','השתחררתי, מחפש משהו אחר','כל העולם פתוח עכשיו'],['returning','כבר הייתי, רוצה לחזור','משהו שם קורא לי שוב']].map(([k,b,s])=>`<div class="char" onclick="this.classList.add('ask')"><img src="img/chars/${k}.jpg" alt="${b}"><b>${b}</b><small>${s}</small><span class="pick2"><em>זה אני:</em><button onclick="event.stopPropagation();S.who='m';pickPath('${k}')">הוא</button><button onclick="event.stopPropagation();S.who='f';pickPath('${k}')">היא</button></span></div>`).join('')}</div>`},
 s1:{stage:0,bg:()=>P[S.path].s1.bg,render:()=>{const x=P[S.path].s1;return `<p class="round-tag">${STAGES[0]}</p><h2>${x.h}</h2>${x.l.map(l=>`<p class="lead">${l}</p>`).join('')}<div class="ropes" aria-hidden="true"><span></span><span></span><span></span></div>`},
   btns:()=>[B('לעבור בין החבלים','מה תקבל: תשובות לשאלות שעוצרות אנשים כמוך','s2',1),B('עוד לא. רק מסתכל','מה תקבל: לינק לאינסטגרם, בלי לחץ',()=>side('out'))],
   extra:()=>`<div class="side" id="out">בסדר גמור. הזירה לא בורחת. בינתיים אפשר לראות איך זה נראה מבפנים <a class="tlink" href="https://www.instagram.com/skibarts/" target="_blank" rel="noopener">באינסטגרם</a>.</div>`},
@@ -314,7 +317,7 @@ function openMe(){const asked=S.path?P[S.path].qs.filter(q=>S.asked[q[0]]).map(q
  document.getElementById('meBody').innerHTML=rows+(asked.length?`<div class="me-row"><span>שאלתי על</span><em>${asked.join(' · ')}</em></div>`:'')+
  `<div class="me-row"><span>התעניינתי קודם ב</span><em>${S.seen.t&&S.seen.h?'גם באימונים וגם במלון':S.seen.t?'אימונים':S.seen.h?'מלון ויום־יום':'עוד לא בחרתי'}</em></div>
  <div class="me-actions"><button class="btn" onclick="side('demo2')">לקבוע שיחת התאמה עם עדן</button><button class="btn btn-ghost" onclick="side('demo2')">שתחזרו אליי (שם וטלפון)</button><div class="side" id="demo2">במוקאפ הכפתור הזה עוד לא מחובר. באתר האמיתי ייפתח טופס, והתשובות שלך יצורפו אליו, כדי שעדן ידע עם מי הוא מדבר.</div></div>`;
- document.getElementById('me').classList.add('on')}
+ document.getElementById('me').classList.add('on');gAll()}
 function closeMe(){document.getElementById('me').classList.remove('on')}
 function setAns(k,v){S[k]=v||null;if(k==='path'){S.asked={}}st.changes=(st.changes||0)+1;saveStats();render();openMe()}
 
@@ -359,6 +362,14 @@ function compHTML(){if(!S.path||cur==='gate')return '';const st=evoState(),key=S
  const g=gear().slice(1).map(x=>x[0]).join(' ');
  return `<div class="comp st${st}">${art}<div class="bubble"><b>הלוחם שלך · רמה ${lvl}</b><span>${LINES[lvl%LINES.length]}</span>${g?`<em>${g}</em>`:''}${S.who?'':`<span class="who">מי מהשניים אתה? <button onclick="S.who='m';render()">הוא</button><button onclick="S.who='f';render()">היא</button></span>`}</div></div>`}
 
+
+// ---------- לשון נקבה למי שבחרה "היא" ----------
+const FEM=[["איזה לוחם אתה", "איזו לוחמת את"], ["אני מגיע לבד", "אני מגיעה לבד"], ["אני לא מכיר", "אני לא מכירה"], ["אני אהיה הכי חלש", "אני אהיה הכי חלשה"], ["אני יכול", "אני יכולה"], ["אני לא יודע", "אני לא יודעת"], ["אני מוכן", "אני מוכנה"], ["אני צריך", "אני צריכה"], ["עוד לא. רק מסתכל", "עוד לא. רק מסתכלת"], ["מתאמן בארץ", "מתאמנת בארץ"], ["מחפש משהו אחר", "מחפשת משהו אחר"], ["אתה כבר מתאמן. ומרגיש", "את כבר מתאמנת. ומרגישה"], ["ובכל זאת אתה פה", "ובכל זאת את פה"], ["מאיפה אתה יוצא", "מאיפה את יוצאת"], ["אתה יוצא מהחדר", "את יוצאת מהחדר"], ["אתה כבר יודע", "את כבר יודעת"], ["אתה יודע גם מה אתה בא", "את יודעת גם מה את באה"], ["אתה לא היחיד", "את לא היחידה"], ["אתה לא טס לבד", "את לא טסה לבד"], ["מה שאתה צריך", "מה שאת צריכה"], ["מה שאתה אוהב", "מה שאת אוהבת"], ["ספר לי מה עובר עליך", "ספרי לי מה עובר עלייך"], ["על מה אתה משלם", "על מה את משלמת"], ["מה אתה אומר?", "מה את אומרת?"], ["תבחר, ואני", "תבחרי, ואני"], ["בחר אחת.", "בחרי אחת."], ["מה תקבל", "מה תקבלי"], ["מה תיתן", "מה תיתני"], ["אם תשמור, בפעם הבאה שתיכנס", "אם תשמרי, בפעם הבאה שתיכנסי"], ["תמשיך מאותה", "תמשיכי מאותה"], ["שמור את ההעדפות", "שמרי את ההעדפות"], ["הלוחם שלך התפתח", "הלוחמת שלך התפתחה"], ["הלוחם שלך כמעט מלא", "הלוחמת שלך כמעט מלאה"], ["הלוחם שלך", "הלוחמת שלך"], ["מישהו כמוך יכול להיכנס", "מישהי כמוך יכולה להיכנס"], ["רק אתה, הקבוצה", "רק את, הקבוצה"], ["מתחיל מאפס", "מתחילה מאפס"], ["אוהב שקט", "אוהבת שקט"], ["יוצא לראות", "יוצאת לראות"], ["שומר על פציעה", "שומרת על פציעה"], ["צריך להיכנס לכושר", "צריכה להיכנס לכושר"], ["מה תקבלי: לינק", "מה תקבלי: לינק"], ["איך הגוף שלך מרגיש", "איך הגוף שלך מרגיש"], ["עד הערב הראשון כבר יש לך", "עד הערב הראשון כבר יש לך"], ["בא לך", "בא לך"], ["לא צריך להגיע בכושר", "לא צריכה להגיע בכושר"], ["אז בוא נשתמש", "אז בואי נשתמש"], ["ומה הכי חשוב לך", "ומה הכי חשוב לך"], ["יאללה, אני מוכנה", "יאללה, אני מוכנה"], ["לפני הצעד הראשון", "לפני הצעד הראשון"], ["את שני הצדדים כבר ראית", "את שני הצדדים כבר ראית"], ["עוצר אותך", "עוצר אותך"], ["אני כבר רוצה להירשם", "אני כבר רוצה להירשם"], ["ספר לי", "ספרי לי"], ["הבנתי. מה הלאה?", "הבנתי. מה הלאה?"]].filter(x=>x[0]!==x[1]);
+function genderize(root){if(S.who!=='f'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.proof,.video,.jreel,cite,.tl-q')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ let n;while(n=w.nextNode()){let v=n.nodeValue,o=v;for(const [m,f,re] of FEMRE){v=v.replace(re,f)}if(v!==o)n.nodeValue=v}}
+const FEMRE=FEM.map(([m,f])=>[m,f,new RegExp('(?<![\\u05d0-\\u05ea])'+m.replace(/[.?*+^$()|[\]\\]/g,'\\$&')+'(?![\\u05d0-\\u05ea])','g')]);
+function gAll(){['stage','stages','meBody','half'].forEach(id=>genderize(document.getElementById(id)));genderize(document.querySelector('.me-card'))}
+
 // ---------- ניווט ----------
 function pickPath(p){S.path=p;S.asked={};if(!st.paths.includes(p))st.paths.push(p);saveStats();go('s1')}
 function go(id,noPush){if(!noPush&&cur!==id)hist.push(cur);cur=id;render()}
@@ -376,7 +387,7 @@ function render(){
   document.getElementById('stages').innerHTML=STAGES.map((n,i)=>{const cls=cur==='gate'&&!reached?'':(i===sc.stage&&cur!=='gate'?'now':(i<=reached?'done':''));return `<button class="stg ${cls}" ${cls==='done'?`onclick="jumpStage(${i})"`:'disabled'}><i></i><span>${n}</span></button>`}).join('');
   document.getElementById('backbtn').style.visibility=hist.length?'visible':'hidden';
   if(cur==='gate'&&localStorage.getItem('skb_journey'))document.getElementById('welcome').classList.add('on');
-  renderHero();setTimeout(halfway,900);scrollTo(0,0);
+  renderHero();gAll();setTimeout(()=>{halfway();gAll()},900);scrollTo(0,0);
 }
 const SAVE=`<div class="savebox"><button class="savebtn" onclick="savePrefs(this)">💾 שמור את ההעדפות שלי</button> <button class="whatis" onclick="this.nextElementSibling.classList.toggle('on')">מה זה אומר?</button><div class="side">אם תשמור, בפעם הבאה שתיכנס לאתר מהמכשיר הזה תמשיך מאותה נקודה, בלי להתחיל מההתחלה. נשמר רק בדפדפן שלך: איזו דמות בחרת ומה עניין אותך. בלי שם ובלי טלפון. אפשר למחוק בכל רגע.</div></div>`;
 function savePrefs(b){localStorage.setItem('skb_journey',JSON.stringify({cur,hist,S:{...S,fit:S.fit==='inj'?null:S.fit}}));b.textContent='✓ נשמר';b.classList.add('done')}
