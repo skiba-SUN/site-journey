@@ -101,13 +101,27 @@ a.choice{text-decoration:none}
 #backbtn{align-self:flex-start;background:#ffffff12;border:1px solid #fff3;color:var(--bone);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .scene{padding-top:170px}
 .choice small{margin-top:3px}
+
+.tl{margin-top:20px;border-inline-start:3px solid #333;padding-inline-start:16px;display:grid;gap:14px}
+.tl>div{position:relative}.tl>div::before{content:"";position:absolute;inset-inline-start:-23px;top:7px;width:11px;height:11px;border-radius:50%;background:#333;border:2px solid #000}
+.tl b{display:block;color:var(--tchelet);font-size:15px}.tl p{font-size:16px;line-height:1.5}
+.tl .key{background:#5FB2F71a;border:1px solid var(--tchelet);border-radius:12px;padding:12px}.tl .key::before{background:var(--tchelet);top:19px}
+.mebtn{background:none;border:1.5px solid #fff4;color:var(--bone);border-radius:999px;padding:0 12px;min-height:40px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.me{position:fixed;inset:0;z-index:80;background:#000a;display:none;align-items:flex-end;justify-content:center}.me.on{display:flex}
+.me-card{background:#121212;border:1px solid #fff2;border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:85svh;overflow:auto;padding:18px var(--gut) 28px}
+.me-head{display:flex;justify-content:space-between;align-items:center}.me-head h3{font-size:22px;font-weight:800}.me-head button{background:none;border:0;color:var(--bone);font-size:22px;cursor:pointer}
+.me-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #fff1;font-size:15px}
+.me-row span{color:var(--ash)}.me-row select{background:#000;color:var(--bone);border:1px solid #fff3;border-radius:10px;padding:6px 8px;font:inherit;font-size:14px;max-width:60%}
+.me-row em{font-style:normal;text-align:left}
+.me-actions{display:grid;gap:10px;margin-top:18px}
 </style></head><body>
 <header class="top">
   <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
-  <a class="btn quick" href="#" onclick="if(!S.path)S.path='beginner';go('s5');return false" style="margin-inline-start:auto">כמה ומתי</a>
+  <button class="mebtn" onclick="openMe()" style="margin-inline-start:auto">התשובות שלי</button><a class="btn quick" href="#" onclick="if(!S.path)S.path='beginner';go('s5');return false">כמה ומתי</a>
 </header>
 <nav class="navbar" aria-label="השלבים"><div id="stages"></div><button id="backbtn" onclick="back()">→ חזרה / לשנות את התשובה</button></nav>
 <main id="stage"></main>
+<div class="me" id="me" onclick="if(event.target===this)closeMe()"><div class="me-card"><div class="me-head"><h3>התשובות שלי</h3><button onclick="closeMe()" aria-label="סגירה">✕</button></div><p class="muted" style="font-size:14px">מה סיפרת לי עד עכשיו. אפשר לשנות כל תשובה כאן, בלי לעבור שוב על הכול.</p><div id="meBody"></div></div></div>
 <script>// ===== מנוע המסע: מסכים, שלבים, היסטוריה =====
 const STAGES=['מי אתה','השאלה שלך','לאן אפשר להגיע','ככה זה נראה','על מה משלמים','הפעמון'];
 const S={path:null,goal:null,fit:null,eve:null,seen:{t:0,h:0},asked:{}};
@@ -179,7 +193,27 @@ s2a:{stage:1,render:()=>{const x=P[S.path].qs.find(q=>q[0]===S.q);S.asked[S.q]=1
   btns:()=>[B('הבנתי. מה הלאה?','מה תקבל: לאן אפשר להגיע מנקודה כמו שלך','s3',1),...(P[S.path].qs.some(q=>!S.asked[q[0]])?[B('יש לי עוד שאלה','מה תקבל: חזרה לרשימת השאלות','s2')]:[])]},
 s3:{stage:2,render:()=>`<p class="round-tag">${STAGES[2]}</p><h2>${P[S.path].pot.h}</h2><p class="lead">${P[S.path].pot.l}</p>${P[S.path].pot.pr()}<p class="ask">ומה הכי חשוב לך שיקרה שם?</p>`,
   btns:()=>Object.entries(GOALS).map(([k,v])=>B(v[0],'',()=>{S.goal=k;go('s4')}))},
-s4:{stage:3,render:()=>{const g=GOALS[S.goal];return `<p class="round-tag">${STAGES[3]}</p><h2>${g[0]}. רשמתי.</h2><p class="lead">${P[S.path].first}</p><p class="lead">10 ימים בפוקט, 9,000 ₪ לא כולל טיסה. על מה בא לך לשמוע קודם?</p>`},
+s4:{stage:3,render:()=>{const g=GOALS[S.goal];return `<p class="round-tag">${STAGES[3]}</p><h2>${g[0]}. רשמתי.</h2><p class="lead">${P[S.path].first}</p>`},
+  btns:()=>[B('תראה לי את היום הראשון','מה תקבל: מהנחיתה ועד האימון הראשון, צעד אחרי צעד','d1',1),B('ישר לאימונים ולמלון','מה תקבל: רק מה שמעניין אותך, לפי הבחירות שלך','s4b')]},
+d1:{stage:3,bg:()=>'room.jpg',render:()=>`<p class="round-tag">${STAGES[3]} · היום הראשון</p><h2>היום הראשון הוא יום ההתאמה.</h2>
+  <div class="tl">
+   <div><b>בטיסה</b><p>אתה לא טס לבד. טסים עם הקבוצה, ומהרגע שהזמנת כרטיס יש לך ליווי בעברית.</p></div>
+   <div><b>בשדה</b><p>אוספים אותך. ואן פרטי מחכה, בלי מוניות ובלי לחפש.</p></div>
+   <div><b>במלון</b><p>מקבלים חדר משלך, במרחק הליכה מהמכון.</p></div>
+   <div><b>בעיירה</b><p>סיור קצר, כדי שתדע איפה הכול נמצא.</p></div>
+   <div class="key"><b>האימון הראשון: אחד על אחד</b><p>האימון הראשון הוא שיעור פרטי. המאמן איתך לגמרי, לפי מה שאתה צריך, ובודק את הרמה שלך, כדי שהאימונים בהמשך יתאימו בדיוק למה שסיפרת.</p></div>
+   <div><b>מהיום השני</b><p>נכנסים לקצב של שני אימונים ביום, עם הקבוצה.</p></div>
+  </div>`,
+  btns:()=>[B('ואיך נראים שאר הימים?','מה תקבל: השבוע הקבוע, יום רגיל ויום ההפלגה','wk',1),B('הבנתי. עכשיו לאימונים ולמלון','מה תקבל: רק מה שמעניין אותך, לפי הבחירות שלך','s4b')]},
+wk:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · שאר הימים</p><h2>שבוע רגיל, אחרי היום הראשון.</h2>
+  <div class="tl">
+   <div><b>בבוקר</b><p>אימון ראשון, שעתיים, עם המאמנים התאילנדים.</p></div>
+   <div><b>באמצע היום</b><p>אוכל, מנוחה, בריכה. הגוף צריך את זה.</p></div>
+   <div><b>אחר הצהריים</b><p>אימון שני, שעתיים.</p></div>
+   <div><b>בערב</b><p>חופשי: לנוח, לצאת עם הקבוצה, ובחלק מהערבים אטרקציה או ערב קרבות.</p></div>
+  </div>${facts(['מתאמנים 6 ימים בשבוע.','יום אחד בשבוע בלי אימונים: הפלגה באיים.'])}<p class="lead" style="font-size:15px;color:var(--ash)">הסדר המדויק של האטרקציות משתנה מטיול לטיול.</p>`,
+  btns:()=>[B('הבנתי. עכשיו לאימונים ולמלון','מה תקבל: רק מה שמעניין אותך, לפי הבחירות שלך','s4b',1)]},
+s4b:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]}</p><h2>על מה בא לך לשמוע קודם?</h2><p class="lead">10 ימים בפוקט, 9,000 ₪ לא כולל טיסה.</p>`,
   btns:()=>{const r=GOALS[S.goal][1];const t=B('האימונים והקבוצה','מה תקבל: איך נראה יום אימונים, לפי הכושר שלך',()=>go(S.seen.t?'s4z':'tq'),r==='t'),h=B('המלון והיום־יום','מה תקבל: החדר, הבריכה והאטרקציות, לפי מה שאתה אוהב',()=>go(S.seen.h?'s4z':'hq'),r==='h');if(r==='t'){t.rec=1}else{h.rec=1}return r==='t'?[t,h]:[h,t]}},
 tq:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · האימונים</p><h2>איך הגוף שלך מרגיש עכשיו?</h2><p class="lead">ככה אדע מה לספר לך.</p>`,
   btns:()=>[B('אני בכושר טוב','',()=>{S.fit='good';go('ta')}),B('אני צריך להיכנס לכושר','',()=>{S.fit='build';go('ta')}),B('יש לי פציעה, או שהייתה לי','',()=>{S.fit='inj';go('ta')})]},
@@ -205,11 +239,27 @@ s6:{stage:5,render:()=>`<p class="round-tag">${STAGES[5]}</p><h2>מישהו כמ
 function order(cards,first){if(first){const i=cards.findIndex(c=>c.includes(`data-k="${first}"`));if(i>0)cards.unshift(cards.splice(i,1)[0]);cards[0]=cards[0].replace('class="perk"','class="perk mine"')}return `<div class="perks">${cards.join('')}</div>`}
 function alert0(){side('demo')}
 
+
+// ---------- התשובות שלי ----------
+const LBL={path:{beginner:'אף פעם לא התאמנתי',trainee:'מתאמן בארץ',released:'השתחררתי',returning:'כבר הייתי'},
+ goal:Object.fromEntries(Object.entries(GOALS).map(([k,v])=>[k,v[0]])),
+ fit:{good:'בכושר טוב',build:'צריך להיכנס לכושר',inj:'פציעה (לא נשמר)'},
+ eve:{rest:'מקלחת, שקט ומיטה',pool:'בריכה עם החבר\'ה',out:'לצאת לראות את פוקט'}};
+const QL={path:'מי אני',goal:'מה הכי חשוב לי',fit:'הכושר שלי',eve:'בערב אני מעדיף'};
+function openMe(){const asked=S.path?P[S.path].qs.filter(q=>S.asked[q[0]]).map(q=>q[1]):[];
+ const rows=Object.keys(QL).map(k=>`<div class="me-row"><span>${QL[k]}</span><select onchange="setAns('${k}',this.value)"><option value="">עוד לא ענית</option>${Object.entries(LBL[k]).map(([v,l])=>`<option value="${v}" ${S[k]===v?'selected':''}>${l}</option>`).join('')}</select></div>`).join('');
+ document.getElementById('meBody').innerHTML=rows+(asked.length?`<div class="me-row"><span>שאלתי על</span><em>${asked.join(' · ')}</em></div>`:'')+
+ `<div class="me-row"><span>התעניינתי קודם ב</span><em>${S.seen.t&&S.seen.h?'גם באימונים וגם במלון':S.seen.t?'אימונים':S.seen.h?'מלון ויום־יום':'עוד לא בחרתי'}</em></div>
+ <div class="me-actions"><button class="btn" onclick="side('demo2')">לקבוע שיחת התאמה עם עדן</button><button class="btn btn-ghost" onclick="side('demo2')">שתחזרו אליי (שם וטלפון)</button><div class="side" id="demo2">במוקאפ הכפתור הזה עוד לא מחובר. באתר האמיתי ייפתח טופס, והתשובות שלך יצורפו אליו, כדי שעדן ידע עם מי הוא מדבר.</div></div>`;
+ document.getElementById('me').classList.add('on')}
+function closeMe(){document.getElementById('me').classList.remove('on')}
+function setAns(k,v){S[k]=v||null;if(k==='path'){S.asked={}}st.changes=(st.changes||0)+1;saveStats();render();openMe()}
+
 // ---------- ניווט ----------
 function pickPath(p){S.path=p;S.asked={};if(!st.paths.includes(p))st.paths.push(p);saveStats();go('s1')}
 function go(id,noPush){if(!noPush&&cur!==id)hist.push(cur);cur=id;render()}
 function back(){if(!hist.length)return;st.backs++;saveStats();cur=hist.pop();render()}
-function jumpStage(i){const first=['s1','s2','s3','s4','s5','s6'][i];if(i>=maxStage())return;st.jumps++;saveStats();go(first)}
+function jumpStage(i){const first=['s1','s2','s3','s4','s5','s6'][i];if(i>reached)return;st.jumps++;saveStats();go(first)}
 let reached=0;function maxStage(){return reached+1}
 function side(id){const e=document.getElementById(id);if(e)e.classList.toggle('on')}
 function render(){
@@ -219,7 +269,7 @@ function render(){
   document.getElementById('stage').innerHTML=`<section class="scene on">${bg}<div class="inner">${sc.render()}${btns?`<div class="choices">${btns}</div>`:''}${sc.extra?sc.extra():''}${sc.save?SAVE:''}<div class="side" id="demo">במוקאפ הכפתור הזה עוד לא מחובר.</div></div></section>`;
   const list=sc.btns?sc.btns():[];document.querySelectorAll('#stage .choices .choice').forEach(el=>el.onclick=()=>{const b=list[+el.dataset.i];typeof b.go==='function'?b.go():go(b.go)});
   // שלבים
-  document.getElementById('stages').innerHTML=STAGES.map((n,i)=>{const cls=cur==='gate'?'':(i<sc.stage?'done':(i===sc.stage?'now':''));return `<button class="stg ${cls}" ${cls==='done'?`onclick="jumpStage(${i})"`:'disabled'}><i></i><span>${n}</span></button>`}).join('');
+  document.getElementById('stages').innerHTML=STAGES.map((n,i)=>{const cls=cur==='gate'&&!reached?'':(i===sc.stage&&cur!=='gate'?'now':(i<=reached?'done':''));return `<button class="stg ${cls}" ${cls==='done'?`onclick="jumpStage(${i})"`:'disabled'}><i></i><span>${n}</span></button>`}).join('');
   document.getElementById('backbtn').style.visibility=hist.length?'visible':'hidden';
   if(cur==='gate'&&localStorage.getItem('skb_journey'))document.getElementById('welcome').classList.add('on');
   scrollTo(0,0);
