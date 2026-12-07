@@ -348,7 +348,7 @@ function halfway(){if(halfShown||!SC[cur]||SC[cur].stage<3)return;halfShown=true
 
 
 // ---------- הלוחם שלך ברגע הבחירה ----------
-const EVO={released_m:1}; // דפי התפתחות קיימים: img/evo/<path>_<m|f>_<0-5>.jpg
+const EVO={beginner_m:1,beginner_f:1,trainee_m:1,trainee_f:1,released_m:1,released_f:1,returning_m:1,returning_f:1}; // דפי התפתחות קיימים: img/evo/<path>_<m|f>_<0-5>.jpg
 let lastEvo=null;
 function evoState(){if(cur==='s5'||cur==='s6')return 5;if(S.fit==='good')return 2;if(S.fit==='inj')return 3;if(S.fit==='build')return 4;if(Object.keys(S.asked||{}).length)return 1;return 0}
 const LINES=['נו, מה בוחרים?','הלוחם שלך מחכה לך.','מה אתה אומר?','תבחר, ואני מתעדכן.'];
