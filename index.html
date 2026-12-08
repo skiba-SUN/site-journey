@@ -158,7 +158,7 @@ a.choice{text-decoration:none}
 .comp-art{width:84px;height:104px;flex:none;border-radius:14px;background-repeat:no-repeat;background-color:#0b0b0b;border:1px solid #5FB2F755;animation:hop .6s ease}
 .comp-art.evo{background-size:cover;background-position:center 30%;width:96px;height:128px}
 .comp-art.up{animation:evo 1.2s ease}@keyframes evo{0%{filter:brightness(3) drop-shadow(0 0 20px #5FB2F7);transform:scale(.8)}60%{transform:scale(1.1)}100%{filter:none;transform:none}}
-.lvup{position:absolute;bottom:-22px;inset-inline-start:0;white-space:nowrap;font-size:12px;font-weight:800;color:var(--tchelet)}
+.lvup{display:none;position:absolute;bottom:-22px;inset-inline-start:0;white-space:nowrap;font-size:12px;font-weight:800;color:var(--tchelet)}
 .comp-art{position:relative}
 @keyframes hop{0%{transform:translateY(14px);opacity:0}60%{transform:translateY(-6px);opacity:1}100%{transform:none}}
 .comp.go .comp-art{transform:translateY(-8px) rotate(-3deg);transition:.2s}
@@ -170,16 +170,33 @@ a.choice{text-decoration:none}
 
 .char{position:relative}.pick2{display:none;position:absolute;inset:0;background:#000c;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:16px}
 .char.ask .pick2{display:flex}.pick2 em{font-style:normal;font-weight:800}.pick2 button{min-width:110px;min-height:44px;border-radius:999px;border:0;background:var(--tchelet);color:#000;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+
+.choice.photo{position:relative;overflow:hidden;border-color:#ECE8E044;background-image:linear-gradient(90deg,#000d 30%,#0006),var(--bg);background-size:cover;background-position:center;min-height:86px}
+.choice.photo.primary{background-image:linear-gradient(90deg,#000c 25%,#5FB2F766),var(--bg);color:var(--bone);border-color:var(--tchelet)}
+.choice.photo.primary small{color:#ECE8E0cc}
+.choice.photo:hover{transform:translateY(-2px)}
+.why{display:inline-block;margin-top:10px;background:none;border:1px solid #5FB2F788;color:var(--tchelet);border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.whyt{font-size:15px;border-inline-start:3px solid var(--tchelet)}
+.vrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:16px}.vrow .video{flex:0 0 78%;margin-top:0;scroll-snap-align:start}
+.comp.big .comp-art{width:120px;height:160px}.comp.big .bubble{font-size:16px}
+.comp.lvlup .comp-art{animation:evo 1.2s ease}
+.lvtag{display:block;font-weight:800;color:#000;background:var(--tchelet);border-radius:999px;padding:1px 10px;margin-bottom:4px;width:max-content;animation:pop .6s}
+#meHero .comp{margin:6px 0 10px}
+.scene.on .inner>*{animation:fadeUp .5s both}
+.scene.on .inner>*:nth-child(2){animation-delay:.06s}.scene.on .inner>*:nth-child(3){animation-delay:.12s}.scene.on .inner>*:nth-child(4){animation-delay:.18s}.scene.on .inner>*:nth-child(5){animation-delay:.24s}.scene.on .inner>*:nth-child(n+6){animation-delay:.3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.choices .choice{animation:fadeUp .45s both}.choices .choice:nth-child(2){animation-delay:.08s}.choices .choice:nth-child(3){animation-delay:.16s}.choices .choice:nth-child(4){animation-delay:.24s}
+.stg i{transition:background .6s}
 </style></head><body>
 <header class="top">
   <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
-  <button class="mebtn" onclick="openMe()" style="margin-inline-start:auto">התשובות שלי</button><a class="btn quick" href="#" onclick="if(!S.path)S.path='beginner';go('s5');return false">כמה ומתי</a>
+  <button class="mebtn" onclick="openMe()" style="margin-inline-start:auto">ההעדפות שלי</button><a class="btn quick" href="#" onclick="if(!S.path)S.path='beginner';go('s5');return false">כמה ומתי</a>
 </header>
 <nav class="navbar" aria-label="השלבים"><div id="stages"></div><button id="backbtn" onclick="back()">→ חזרה / לשנות את התשובה</button></nav>
 <main id="stage"></main>
 <div class="half" id="half" onclick="if(event.target===this)this.classList.remove('on')"></div>
 <aside id="hero" hidden></aside>
-<div class="me" id="me" onclick="if(event.target===this)closeMe()"><div class="me-card"><div class="me-head"><h3>התשובות שלי</h3><button onclick="closeMe()" aria-label="סגירה">✕</button></div><p class="muted" style="font-size:14px">מה סיפרת לי עד עכשיו. אפשר לשנות כל תשובה כאן, בלי לעבור שוב על הכול.</p><div id="meBody"></div></div></div>
+<div class="me" id="me" onclick="if(event.target===this)closeMe()"><div class="me-card"><div class="me-head"><h3>ההעדפות שלי</h3><button onclick="closeMe()" aria-label="סגירה">✕</button></div><div id="meHero"></div><p class="muted" style="font-size:14px">מה סיפרת לי עד עכשיו. אפשר לשנות כל העדפה כאן, בלי לעבור שוב על הכול.</p><div id="meBody"></div></div></div>
 <script>// ===== מנוע המסע: מסכים, שלבים, היסטוריה =====
 const STAGES=['איזה לוחם אתה','האם זה בשבילך','לאן אפשר להגיע','ככה זה נראה אצלנו','על מה משלמים','הפעמון'];
 const S={path:null,goal:null,fit:null,eve:null,seen:{t:0,h:0},asked:{}};
@@ -190,19 +207,20 @@ const yt=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const vid=(id,label,url)=>`<div class="video" data-yt="${id}" onclick="playIn(this)" role="button" tabindex="0" aria-label="לנגן: ${label}"><img src="${yt(id)}" alt="${label}" onerror="this.src='img/pads.jpg'"><span class="pbtn">▶</span><span class="play">${label} · מתנגן כאן</span></div>`;
 function playIn(el){const id=el.dataset.yt;el.outerHTML=`<div class="video playing"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="סרטון"></iframe></div>`}
 const proof=(q,who,img,link)=>`<div class="proof${img?' face':''}">${img?`<img src="img/${img}" alt="${who}">`:''}<div>${q}<cite>${who}${link?` · <a class="tlink" href="${link}" target="_blank" rel="noopener">לראות אותו מספר ▶</a>`:''}</cite></div></div>`;
+const WHY=x=>`<button class="why" onclick="this.nextElementSibling.classList.toggle('on')">? למה אני שואל</button><div class="side whyt">${x}</div>`;
 const facts=a=>`<ul class="facts">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const D=id=>`https://drive.google.com/file/d/${id}/view`;
 const card=(k,img,h,p,clip)=>`<article class="perk" data-k="${k}"><span class="foryou">בשבילך</span><img src="img/${img}" alt="${h}"><div><h3>${h}</h3><p>${p}</p>${clip?`<a class="vslot" href="${D(clip[0])}" target="_blank" rel="noopener">🎬 ${clip[1]} ▶</a>`:''}</div></article>`;
 // כפתור: t=כותרת, s=מה תקבל, go=מסך או פונקציה, p=ראשי
-const B=(t,s,go,p)=>({t,s,go,p});
+const B=(t,s,go,p,bg)=>({t,s,go,p,bg});
 
 // ---------- תוכן לפי דמות ----------
 const P={
 beginner:{
-  s1:{bg:'huddle.jpg',h:'אף פעם לא עלית לזירה.',l:['ובכל זאת אתה פה. האגרוף התאילנדי ותאילנד מתגלגלים לך בראש כבר זמן מה, ומשהו עוצר אותך לפני הצעד הראשון.','גם אני הגעתי למחנה האימונים הראשון שלי בתאילנד בלי ניסיון.']},
+  s1:{bg:'huddle.jpg',h:'אף פעם לא עלית לזירה.',l:['ובכל זאת אתה פה. האגרוף התאילנדי ותאילנד מתגלגלים לך בראש כבר זמן מה, ומשהו עוצר אותך לפני הצעד הראשון.','גם אני הגעתי למחנה האימונים הראשון שלי בתאילנד בלי ניסיון. המאמן שם אמר לי: "אף אחד לא נולד עם בעיטה."','לא מחכים להיות מוכנים. מתחילים, ונהיים מוכנים.']},
   qs:[
-   ['pace','אני אעמוד בשני אימונים ביום?','"שני אימונים ביום? אני אגמר אחרי יומיים."',()=>`<p class="lead">ככה כמעט כל מי שמגיע מאפס מרגיש לפני. בפועל, היום הראשון מתחיל בשיעור פרטי, והמאמן קובע את הקצב לפי מה שהוא רואה. אף אחד לא מושך אותך לקצב של מישהו אחר.</p>`+facts(['מתאמנים פעמיים ביום, שעתיים כל אימון, וכל אחד עובד לפי הרמה שלו.','מתאמנים 6 ימים בשבוע. ביום אחד אין אימונים, ויוצאים להפלגה באיים.','המכון מקבל אנשים מכל הרמות, ממתחילים מאפס ועד לוחמים.'])+vid('DsdElerFOc4','רון: "שני אימונים ביום? אגמר אחרי יומיים"','https://youtube.com/shorts/DsdElerFOc4')],
-   ['weak','אני אהיה הכי חלש שם?','"כולם שם יהיו ברמה אחרת ממני."',()=>`<p class="lead">חלק גדול מהקבוצה מגיע בלי ניסיון, והמאמנים עובדים עם כל אחד לפי הרמה שלו.</p>`+proof('"לומדים ומשתפרים באגרוף תאילנדי (וזה לא משנה באיזה רמה אתם מגיעים, היה לנו מהכל בקבוצה)"','ביקורת בגוגל')+vid('A3CXdZ9RP8M','משי הגיעה מאפס','https://youtube.com/shorts/A3CXdZ9RP8M')],
+   ['pace','אני אעמוד בשני אימונים ביום?','"שני אימונים ביום? אני אגמר אחרי יומיים."',()=>`<p class="lead">ככה כמעט כל מי שמגיע מאפס מרגיש לפני. בפועל, היום הראשון מתחיל בשיעור פרטי, והמאמן קובע את הקצב לפי מה שהוא רואה. אף אחד לא מושך אותך לקצב של מישהו אחר.</p>`+facts(['מתאמנים פעמיים ביום, שעתיים כל אימון, וכל אחד עובד לפי הרמה שלו.','מתאמנים 6 ימים בשבוע. ביום אחד אין אימונים, ויוצאים להפלגה באיים.','המכון מקבל אנשים מכל הרמות, ממתחילים מאפס ועד לוחמים.'])+`<div class="vrow">`+vid('DsdElerFOc4','רון: "שני אימונים ביום? אגמר אחרי יומיים"','https://youtube.com/shorts/DsdElerFOc4')+vid('IchTJqyMABk','אסף: "שני אימונים ביום? אשרף"')+vid('I8WChnWSENE','הראל: "אעמוד בקצב?"')+`</div>`],
+   ['weak','אני אהיה הכי חלש שם?','"כולם שם יהיו ברמה אחרת ממני."',()=>`<p class="lead">חלק גדול מהקבוצה מגיע בלי ניסיון, והמאמנים עובדים עם כל אחד לפי הרמה שלו.</p>`+proof('"לומדים ומשתפרים באגרוף תאילנדי (וזה לא משנה באיזה רמה אתם מגיעים, היה לנו מהכל בקבוצה)"','ביקורת בגוגל')+`<div class="vrow">`+vid('A3CXdZ9RP8M','משי הגיעה מאפס','https://youtube.com/shorts/A3CXdZ9RP8M')+vid('VNGLz4ZXZO4','ג\'וני: "מה אם אהיה מאחורי כולם"')+vid('orJGK1RTO08','עזרא: "אגיע ואעשה הכול"')+`</div>`],
    ['alone','מה אם אני מגיע לבד?','"אני לא מכיר שם אף אחד."',()=>`<p class="lead">רוב מי שמגיע אלינו מגיע לבד. עד הערב הראשון כבר יש לך עם מי לאכול.</p>`+ALONE()]],
   pot:{h:'מאיפה אתה יוצא, ולאן אפשר להגיע.',l:'מי שמגיע בלי ניסיון לא חוזר מתאילנד לוחם. הוא חוזר יודע לעמוד, לזוז ולזרוק מכה נכון, ועם הגוף שעבד בשבילו עשרה ימים.',pr:()=>proof('"השיגרה אינטנסיבית ובחיים לא הייתי עומד בה אם הייתי טס לבד"','ביקורת בגוגל')},
   first:'בוקר ראשון. אתה יוצא מהחדר, המכון במרחק הליכה, ומישהו מהקבוצה כבר מחכה בחוץ. באימון הראשון אף אחד לא מצפה ממך לדעת משהו.'
@@ -210,9 +228,9 @@ beginner:{
 trainee:{
   s1:{bg:'gym_group.jpg',h:'אתה כבר מתאמן. ומרגיש את התקרה.',l:['האימונים בארץ טובים, אבל ההתקדמות האטה. ויש בראש מחנה אמיתי בתאילנד, במקום שבו כולם חיים את זה מהבוקר עד הלילה.']},
   qs:[
-   ['cheap','למה לא לטוס לבד, ובזול?','"אני יכול לסגור מכון לבד בחצי מחיר."',()=>`<p class="lead">אפשר. לבד מוצאים מכון ומתאמנים בקבוצה של זרים, ואת כל השאר מסדרים לבד.</p>`+proof('"אני עשיתי מלא מחנות אימון בעצמי. אני מגיע להרבה יותר אימונים עם הקבוצה. אתה מקבל יותר פר כל שעה פה לעומת לבד"','עדן')+vid('JRjHJZeFQ9k','הראל: "אפשר לבד ובזול"')],
-   ['level','הרמה שלי תספיק שם?','"מה אם אני לא ברמה של המכון?"',()=>`<p class="lead">בסינבי מתאמנים מכל הרמות, ממתחילים ועד לוחמי עילית, וכל אחד מקבל עבודה לפי הרמה שלו.</p>`+vid('J3o-iSTaTM0','אביב: "הרמה שלי לא תספיק"')],
-   ['fight','אפשר לעשות שם קרב?','"באתי לעבוד, לא לנפוש."',()=>facts(['אפשר, בתיאום מראש ובאישור המכון, לפי הרמה.','שני אימונים ביום, שעתיים כל אימון, עם עבודה אישית.'])+vid('n5OCuen_MkE','אביב: "הקרב שבאתי בשבילו לא יקרה"')]],
+   ['cheap','למה לא לטוס לבד, ובזול?','"אני יכול לסגור מכון לבד בחצי מחיר."',()=>`<p class="lead">אפשר. לבד מוצאים מכון ומתאמנים בקבוצה של זרים, ואת כל השאר מסדרים לבד.</p>`+proof('"אני עשיתי מלא מחנות אימון בעצמי. אני מגיע להרבה יותר אימונים עם הקבוצה. אתה מקבל יותר פר כל שעה פה לעומת לבד"','עדן')+`<div class="vrow">`+vid('JRjHJZeFQ9k','הראל: "אפשר לבד ובזול"')+vid('aVUbHmGr2-g','אסף: "מה זה משנה עם מי"')+vid('6uQUtEQBJDg','שחר: "חודש לבד או 10 ימים?"')+`</div>`],
+   ['level','הרמה שלי תספיק שם?','"מה אם אני לא ברמה של המכון?"',()=>`<p class="lead">בסינבי מתאמנים מכל הרמות, ממתחילים ועד לוחמי עילית, וכל אחד מקבל עבודה לפי הרמה שלו.</p>`+`<div class="vrow">`+vid('J3o-iSTaTM0','אביב: "הרמה שלי לא תספיק"')+vid('R_NvdebGShE','רון: "מול מישהו חזק ממני"')+`</div>`],
+   ['fight','אפשר לעשות שם קרב?','"באתי לעבוד, לא לנפוש."',()=>facts(['אפשר, בתיאום מראש ובאישור המכון, לפי הרמה.','שני אימונים ביום, שעתיים כל אימון, עם עבודה אישית.'])+`<div class="vrow">`+vid('n5OCuen_MkE','אביב: "הקרב שבאתי בשבילו לא יקרה"')+vid('6BVikOFirJM','ג\'וני: "חטפתי בספארינג"')+`</div>`]],
   pot:{h:'מהתקרה, לשלב הבא.',l:'עשרה ימים של שני אימונים ביום, עם עין מקצועית מהצד, עושים מה שבארץ לוקח חודשים.',pr:()=>proof('שחר הגיע ברמה 5–6 ויצא ב-7 ומעלה. לדבריו, בארץ זה היה לוקח לו חצי שנה.','שחר','shahar.jpg','https://youtu.be/6uQUtEQBJDg')},
   first:'בוקר ראשון. אתה כבר יודע לחמם לבד, אבל כאן מישהו מסתכל על הבעיטה שלך ואומר לך מה לתקן.'
 },
@@ -220,7 +238,7 @@ released:{
   s1:{bg:'islands.jpg',h:'השתחררת. וכל העולם פתוח.',l:['אחרי שנים של מסגרת, בא לך משהו אחר. לא עוד טרק ולא עוד מסיבה, אלא משהו שתחזור ממנו חזק יותר.']},
   qs:[
    ['alone','מה אם אני מגיע לבד?','"אני לא מכיר שם אף אחד."',()=>`<p class="lead">רוב מי שמגיע אלינו מגיע לבד. עד הערב הראשון כבר יש לך עם מי לאכול.</p>`+ALONE()],
-   ['zero','ואם אף פעם לא התאמנתי?','"אני לא יודע אפילו לעמוד נכון."',()=>`<p class="lead">חלק גדול מהקבוצה מגיע בלי ניסיון, והמאמנים עובדים לפי הרמה של כל אחד.</p>`+vid('A3CXdZ9RP8M','משי הגיעה מאפס','https://youtube.com/shorts/A3CXdZ9RP8M')],
+   ['zero','ואם אף פעם לא התאמנתי?','"אני לא יודע אפילו לעמוד נכון."',()=>`<p class="lead">חלק גדול מהקבוצה מגיע בלי ניסיון, והמאמנים עובדים לפי הרמה של כל אחד.</p>`+`<div class="vrow">`+vid('A3CXdZ9RP8M','משי הגיעה מאפס','https://youtube.com/shorts/A3CXdZ9RP8M')+vid('VNGLz4ZXZO4','ג\'וני: "מה אם אהיה מאחורי כולם"')+vid('orJGK1RTO08','עזרא: "אגיע ואעשה הכול"')+`</div>`],
    ['worth','זה שווה את הכסף של אחרי הצבא?','"זה הרבה כסף בשבילי עכשיו."',()=>`<p class="lead">9,000 ₪ לא כולל טיסה, וזה כולל ליווי, שני אימונים ביום, חדר משלך ואטרקציות. יש גם אפשרויות מימון, ועליהן מדברים בשיחת ההתאמה.</p>`]],
   pot:{h:'מהמסגרת, למשהו שבחרת לבד.',l:'אחרי השחרור רוב האנשים מחפשים איפה לנוח. מי שמגיע אלינו מחפש איפה לזוז, וחוזר עם חבר\'ה חדשים ועם הגוף בכושר.',pr:()=>proof('"לא מרגישים לבד אף פעם וזה טוב"','נדב, טיול 11')},
   first:'בוקר ראשון. בלי מפקד ובלי שעון מעורר של מישהו אחר. רק אתה, הקבוצה והמכון במרחק הליכה.'
@@ -228,13 +246,13 @@ released:{
 returning:{
   s1:{bg:'wat_group.jpg',h:'כבר היית. ומשהו שם לא מפסיק לקרוא לך.',l:['אתה לא היחיד. אחד מכל חמישה בוגרים חוזר אלינו לטיול נוסף.']},
   qs:[
-   ['same','בפעם השנייה זה לא יהיה אותו דבר?','"בפעם השנייה כבר אין הפתעות."',()=>`<p class="lead">בפעם השנייה באים עם מטרה, והעבודה האישית מתחילה מהרמה שלך עכשיו.</p>`+vid('AzRrdDWd-nE','מיכאל: "בפעם השנייה אין הפתעות"')],
-   ['mistakes','מה אם אחזור על אותן טעויות?','"אני אעשה בדיוק מה שעשיתי בפעם הקודמת."',()=>`<p class="lead">בשביל זה יש מי שמסתכל עליך מהצד.</p>`+vid('vN-dxxKiOxE','מיכאל על הקלינץ\'')],
+   ['same','בפעם השנייה זה לא יהיה אותו דבר?','"בפעם השנייה כבר אין הפתעות."',()=>`<p class="lead">בפעם השנייה באים עם מטרה, והעבודה האישית מתחילה מהרמה שלך עכשיו.</p>`+`<div class="vrow">`+vid('AzRrdDWd-nE','מיכאל: "בפעם השנייה אין הפתעות"')+vid('CmpKlwHK1CA','מיכאל: עצה לפעם השלישית')+`</div>`],
+   ['mistakes','מה אם אחזור על אותן טעויות?','"אני אעשה בדיוק מה שעשיתי בפעם הקודמת."',()=>`<p class="lead">בשביל זה יש מי שמסתכל עליך מהצד.</p>`+`<div class="vrow">`+vid('vN-dxxKiOxE','מיכאל על הקלינץ\'')+vid('ZeM0ztlKjo4','מיכאל: "מול הקיר"')+`</div>`],
    ['dates','ואם התאריכים של הקבוצה לא מסתדרים לי?','"אני רוצה לחזור, אבל לא עכשיו."',()=>`<p class="lead">לבוגרים יש חבילה פרטית בתאריכים אחרים, סול ריידר. מדברים עליה בשיחת ההתאמה.</p>`]],
   pot:{h:'מהפעם הראשונה, לפעם שבאת בשבילה.',l:'בפעם הראשונה לומדים איפה המכון. בפעם השנייה באים עם יעד: טכניקה, ספארינג, או קרב בתיאום מראש.',pr:()=>vid('StkqFOrWGpA','מיכאל: "הניסיון מהפעם הקודמת לא יעזור"')},
   first:'הפעם אתה כבר יודע את הדרך למכון. ההבדל: הפעם אתה יודע גם מה אתה בא לתקן.'
 }};
-const ALONE=()=>facts(['טסים יחד עם הקבוצה.','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה בארץ.','ואן פרטי מחכה בשדה.','קבוצה של עד 16 ישראלים: מתאמנים, אוכלים ויוצאים ביחד.','לא צריך אנגלית. הליווי בעברית, כולל תרגום באימונים.'])+vid('kPMbgdmw2o8','עידן: "מה אם משהו ישתבש ואהיה לבד"');
+const ALONE=()=>facts(['טסים יחד עם הקבוצה.','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה בארץ.','ואן פרטי מחכה בשדה.','קבוצה של עד 16 ישראלים: מתאמנים, אוכלים ויוצאים ביחד.','לא צריך אנגלית. הליווי בעברית, כולל תרגום באימונים.'])+`<div class="vrow">`+vid('kPMbgdmw2o8','עידן: "מה אם משהו ישתבש ואהיה לבד"')+vid('owOUdlXS-lI','משי: "מגיעה לבד"')+vid('XWBBmu8SUG4','עידן: "לא אשתלב בקבוצה"')+`</div>`;
 const GOALS={improve:['להשתפר באמת באגרוף','t'],thai:['לראות את תאילנד מבפנים','h'],reset:['לנקות את הראש','h'],people:['להכיר אנשים חדשים','t']};
 
 // ---------- המסכים ----------
@@ -244,16 +262,16 @@ gate:{stage:0,render:()=>`<p class="round-tag">בחר את הלוחם שלך</p>
   <p class="lead">ארבעה סוגים של אנשים מגיעים איתי לתאילנד. בחר את מי שהכי דומה לך, וממנו נמשיך.</p>
   <div class="chars">${[['beginner','אף פעם לא התאמנתי','אבל משהו בזה לא עוזב אותי'],['trainee','מתאמן בארץ, רוצה את הקפיצה','התקדמתי, ונתקעתי'],['released','השתחררתי, מחפש משהו אחר','כל העולם פתוח עכשיו'],['returning','כבר הייתי, רוצה לחזור','משהו שם קורא לי שוב']].map(([k,b,s])=>`<div class="char" onclick="this.classList.add('ask')"><img src="img/chars/${k}.jpg" alt="${b}"><b>${b}</b><small>${s}</small><span class="pick2"><em>זה אני:</em><button onclick="event.stopPropagation();S.who='m';pickPath('${k}')">הוא</button><button onclick="event.stopPropagation();S.who='f';pickPath('${k}')">היא</button></span></div>`).join('')}</div>`},
 s1:{stage:0,bg:()=>P[S.path].s1.bg,render:()=>{const x=P[S.path].s1;return `<p class="round-tag">${STAGES[0]}</p><h2>${x.h}</h2>${x.l.map(l=>`<p class="lead">${l}</p>`).join('')}<div class="ropes" aria-hidden="true"><span></span><span></span><span></span></div>`},
-  btns:()=>[B('לעבור בין החבלים','מה תקבל: תשובות לשאלות שעוצרות אנשים כמוך','s2',1),B('עוד לא. רק מסתכל','מה תקבל: לינק לאינסטגרם, בלי לחץ',()=>side('out'))],
+  btns:()=>[B('לעבור בין החבלים','מה תקבל: תשובות לשאלות שעוצרות אנשים כמוך','s2',1,'hero.jpg'),B('עוד לא. רק מסתכל','מה תקבל: לינק לאינסטגרם, בלי לחץ',()=>side('out'))],
   extra:()=>`<div class="side" id="out">בסדר גמור. הזירה לא בורחת. בינתיים אפשר לראות איך זה נראה מבפנים <a class="tlink" href="https://www.instagram.com/skibarts/" target="_blank" rel="noopener">באינסטגרם</a>.</div>`},
-s2:{stage:1,render:()=>{const n=Object.keys(S.asked).length;return `<p class="round-tag">${STAGES[1]}</p><h2>${n?'עוד משהו מציק לך?':'מה השאלה שהכי מציקה לך?'}</h2><p class="lead">${n?'אפשר לבחור עוד שאלה, או להמשיך.':'אלה השאלות שאנשים כמוך שואלים אותי הכי הרבה. בחר אחת.'}</p>`},
-  btns:()=>{const q=P[S.path].qs.filter(x=>!S.asked[x[0]]).map(x=>B(x[1],'מה תקבל: תשובה קצרה וסרטון של מישהו שהיה שם',()=>{S.q=x[0];go('s2a')}));if(Object.keys(S.asked).length)q.unshift(B('יאללה, אני מוכן להמשיך','מה תקבל: לאן אפשר להגיע מנקודה כמו שלך','s3',1));return q}},
+s2:{stage:1,render:()=>{const n=Object.keys(S.asked).length;return `<p class="round-tag">${STAGES[1]}</p><h2>${n?'מה עוד חשוב לך לדעת?':'מה הכי חשוב לך לדעת?'}</h2><p class="lead">${n?'אפשר לבחור עוד שאלה, או להמשיך.':'רוב מי שהגיע אלינו בעבר, והיה בדיוק במקום שלך, שאל את השאלות האלה. בחר את השאלה שהכי חשובה לך.'}</p>${WHY('השאלות האלה הן מה שאנשים שהיו בדיוק במקום שלך שאלו אותי לפני הטיול. ככה התשובות שתקבל הן התשובות שהם היו צריכים.')}`},
+  btns:()=>{const q=P[S.path].qs.filter(x=>!S.asked[x[0]]).map((x,i)=>B(x[1],'מה תקבל: תשובה קצרה, וסרטונים של אנשים שהיו שם',()=>{S.q=x[0];go('s2a')},0,['coaches.jpg','pads.jpg','huddle.jpg'][i%3]));if(Object.keys(S.asked).length)q.unshift(B('יאללה, אני מוכן להמשיך','מה תקבל: לאן אפשר להגיע מנקודה כמו שלך','s3',1));return q}},
 s2a:{stage:1,render:()=>{const x=P[S.path].qs.find(q=>q[0]===S.q);S.asked[S.q]=1;return `<p class="round-tag">${STAGES[1]}</p><h2>${x[2]}</h2>${x[3]()}`},
   btns:()=>[B('הבנתי. מה הלאה?','מה תקבל: לאן אפשר להגיע מנקודה כמו שלך','s3',1),...(P[S.path].qs.some(q=>!S.asked[q[0]])?[B('יש לי עוד שאלה','מה תקבל: חזרה לרשימת השאלות','s2')]:[])]},
-s3:{stage:2,render:()=>`<p class="round-tag">${STAGES[2]}</p><h2>${P[S.path].pot.h}</h2><p class="lead">${P[S.path].pot.l}</p>${P[S.path].pot.pr()}<p class="ask">ומה הכי חשוב לך שיקרה שם?</p>`,
-  btns:()=>Object.entries(GOALS).map(([k,v])=>B(v[0],'',()=>{S.goal=k;go('s4')}))},
+s3:{stage:2,render:()=>`<p class="round-tag">${STAGES[2]}</p><h2>${P[S.path].pot.h}</h2><p class="lead">${P[S.path].pot.l}</p>${P[S.path].pot.pr()}<p class="ask">ומה הכי חשוב לך שיקרה שם?</p>${WHY('כדי לבנות לך את ההמשך. מי שבא להשתפר יקבל יותר על האימונים, ומי שבא לנקות את הראש יקבל יותר על השקט. אותו טיול, סדר אחר.')}`,
+  btns:()=>Object.entries(GOALS).map(([k,v])=>B(v[0],'',()=>{S.goal=k;go('s4')},0,{improve:'pads.jpg',thai:'islands.jpg',reset:'pool.jpg',people:'group.jpg'}[k]))},
 s4:{stage:3,render:()=>{const g=GOALS[S.goal];return `<p class="round-tag">${STAGES[3]}</p><h2>${g[0]}. רשמתי.</h2><p class="lead">${P[S.path].first}</p>`},
-  btns:()=>[B('תראה לי את היום הראשון','מה תקבל: מהנחיתה ועד האימון הראשון, צעד אחרי צעד','d1',1),B('ישר לאימונים ולמלון','מה תקבל: רק מה שמעניין אותך, לפי הבחירות שלך','s4b')]},
+  btns:()=>[B('תראה לי את היום הראשון','מה תקבל: מהנחיתה ועד האימון הראשון, צעד אחרי צעד','d1',1,'room.jpg'),B('ישר לאימונים ולמלון','מה תקבל: רק מה שמעניין אותך, לפי הבחירות שלך','s4b',0,'gym_group.jpg')]},
 d1:{stage:3,bg:()=>'room.jpg',render:()=>`<p class="round-tag">${STAGES[3]} · היום הראשון</p><h2>היום הראשון הוא יום ההתאמה.</h2>
   <div class="tl">
    <div><b>בטיסה</b><p>אתה לא טס לבד. טסים עם הקבוצה, ומהרגע שהזמנת כרטיס יש לך ליווי בעברית.</p></div>
@@ -276,26 +294,26 @@ wk:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · שאר הימים</
   <img class="sched" src="img/schedule_full.jpg" alt="תוכנית שבועית לדוגמה"><p class="lead" style="font-size:14px;color:var(--ash)">תוכנית לדוגמה. האטרקציות זזות לפי מזג האוויר ולפי הקבוצה.</p>`,
   btns:()=>[B('הבנתי. עכשיו לאימונים ולמלון','מה תקבל: רק מה שמעניין אותך, לפי הבחירות שלך','s4b',1)]},
 s4b:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]}</p><h2>על מה בא לך לשמוע קודם?</h2><p class="lead">10 ימים בפוקט, 9,000 ₪ לא כולל טיסה.</p>`,
-  btns:()=>{const r=GOALS[S.goal][1];const t=B('האימונים והקבוצה','מה תקבל: איך נראה יום אימונים, לפי הכושר שלך',()=>go(S.seen.t?'s4z':'tq'),r==='t'),h=B('המלון והיום־יום','מה תקבל: החדר, הבריכה והאטרקציות, לפי מה שאתה אוהב',()=>go(S.seen.h?'s4z':'hq'),r==='h');if(r==='t'){t.rec=1}else{h.rec=1}return r==='t'?[t,h]:[h,t]}},
-tq:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · האימונים</p><h2>איך הגוף שלך מרגיש עכשיו?</h2><p class="lead">ככה אדע מה לספר לך.</p>`,
-  btns:()=>[B('אני בכושר טוב','',()=>{S.fit='good';go('ta')}),B('אני צריך להיכנס לכושר','',()=>{S.fit='build';go('ta')}),B('יש לי פציעה, או שהייתה לי','',()=>{S.fit='inj';go('ta')})]},
+  btns:()=>{const r=GOALS[S.goal][1];const t=B('האימונים והקבוצה','מה תקבל: איך נראה יום אימונים, לפי הכושר שלך',()=>go(S.seen.t?'s4z':'tq'),r==='t','gym_group.jpg'),h=B('המלון והיום־יום','מה תקבל: החדר, הבריכה והאטרקציות, לפי מה שאתה אוהב',()=>go(S.seen.h?'s4z':'hq'),r==='h','pool.jpg');if(r==='t'){t.rec=1}else{h.rec=1}return r==='t'?[t,h]:[h,t]}},
+tq:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · האימונים</p><h2>איך הגוף שלך מרגיש עכשיו?</h2><p class="lead">ככה אדע מה לספר לך.</p>${WHY('כדי שאדע מאיפה מתחילים. מי שבכושר רוצה לשמוע על ספארינג ויעדים, מי שבונה כושר רוצה לשמוע על הקצב, ומי שפצוע צריך שיחה לפני הכול.')}`,
+  btns:()=>[B('אני בכושר טוב','',()=>{S.fit='good';go('ta')},0,'pads.jpg'),B('אני צריך להיכנס לכושר','',()=>{S.fit='build';go('ta')},0,'gym_group.jpg'),B('יש לי פציעה, או שהייתה לי','',()=>{S.fit='inj';go('ta')},0,'hotelbg.jpg')]},
 ta:{stage:3,render:()=>{S.seen.t=1;const v={good:`<h2>אז בוא נשתמש בזה.</h2>`+facts(['שני אימונים ביום, שעתיים כל אימון, עם עבודה אישית לפי הרמה שלך.','רוצה יעד? אפשר אפילו קרב, בתיאום מראש ובאישור המכון.']),
   build:`<h2>לא צריך להגיע בכושר. מגיעים כדי להיכנס לכושר.</h2>`+facts(['המאמנים עובדים לפי הרמה של כל אחד.','מתאמנים 6 ימים בשבוע, ויום אחד בלי אימונים, עם הפלגה באיים.','לפני הטיול יש מפגש הכנה בארץ.']),
   inj:`<h2>על זה כדאי לדבר לפני שמחליטים.</h2><p class="lead">כל פציעה שונה, ואני לא מבטיח לך כלום כאן באתר. בשיחת ההתאמה ספר לי מה עובר עליך, ונבדוק ביחד מראש אם ואיך זה מתאים.</p>`+facts(['ההשתתפות מותנית בביטוח נסיעות אקסטרים שכולל חילוץ והטסה.'])}[S.fit];
   const first=S.goal==='people'?'group':(S.fit==='inj'?'':'gym');
   return `<p class="round-tag">${STAGES[3]} · האימונים</p>${v}`+order([card('gym','gym_group.jpg','שני אימונים ביום, בסינבי','מכון קרבות ותיק, עם מאמנים תאילנדים שחיים את זה מגיל אפס. כל אימון, שעתיים, בנוי מחמישה חלקים:').replace('</p>','</p>'+facts(['<b>חימום:</b> ריצה קלה, מתיחות ושדואו.','<b>כריות:</b> אחד על אחד מול מאמן תאילנדי, בכל אימון.','<b>זוגות:</b> טכניקות וקלינץ\' מודרכים.','<b>שק:</b> תרגולים מודרכים ועבודה עצמאית.','<b>ספארינג:</b> תאילנדי על בסיס יומי, וקלאסי 3 פעמים בשבוע, לפי הרמה.'])+'<p>והמלווה איתכם הוא מאמן פעיל, ששומר על עצימות נכונה בשבילך.</p>'),card('group','group.jpg','קבוצה של עד 16 ישראלים','קמים ביחד לאימון, אוכלים ביחד, יוצאים ביחד. ליווי בעברית מרגע הזמנת הכרטיס.').replace('</p>','</p>'+reels([['ChNE5DTI5k4','יום כיף עם הקבוצה','group.jpg'],['DDMbsxusbzt','ערב התאוששות','huddle.jpg']])),card('photo','pads.jpg','חוזרים עם תמונות שלך בזירה','צילומים באימונים ובפעילויות, בלי לבקש מאף אחד לצלם. וגם ערכת לוחם במתנה.')],first)},
   btns:()=>[S.seen.h?B('ראיתי מספיק. מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1):B('ועכשיו: המלון והיום־יום','מה תקבל: איפה ישנים ומה עושים אחרי האימון','hq',1),B('אני כבר רוצה להירשם','מה תקבל: הרשמה, או קודם שיחה קצרה איתי','s6')],save:1},
-hq:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · המלון והיום־יום</p><h2>בין האימונים ובערב, מה הכי בא לך?</h2>`,
-  btns:()=>[B('מקלחת, שקט ומיטה','',()=>{S.eve='rest';go('ha')}),B('בריכה עם החבר\'ה','',()=>{S.eve='pool';go('ha')}),B('לצאת לראות את פוקט','',()=>{S.eve='out';go('ha')})]},
+hq:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]} · המלון והיום־יום</p><h2>בין האימונים ובערב, מה הכי בא לך?</h2>${WHY('כי אנחנו בונים קבוצה, לא רק טיול. ההעדפות של כל אחד בין האימונים ובערב עוזרות לנו לחבר בין אנשים שמתאימים זה לזה, כדי שעשרה ימים ביחד ירגישו כמו חבר\'ה, לא כמו זרים באותו מלון.')}`,
+  btns:()=>[B('מקלחת, שקט ומיטה','',()=>{S.eve='rest';go('ha')},0,'room.jpg'),B('בריכה עם החבר\'ה','',()=>{S.eve='pool';go('ha')},0,'pool.jpg'),B('לצאת לראות את פוקט','',()=>{S.eve='out';go('ha')},0,'atv.jpg')]},
 ha:{stage:3,render:()=>{S.seen.h=1;const h={rest:'יש לך חדר משלך.',pool:'הבריכה כבר מחכה.',out:'פוקט מחכה גם מחוץ לזירה.'}[S.eve];
   return `<p class="round-tag">${STAGES[3]} · המלון והיום־יום</p><h2>${h}</h2>`+order([card('rest','room.jpg','חדר משלך, במרחק הליכה מהמכון','מזגן, מקלחת חמה, טלוויזיה, וייפיי ומקרר. ארוחת הבוקר כלולה. אחרי יום של שני אימונים, יש לאן לחזור.').replace('</p>','</p>'+album(['hotelbg.jpg','food.jpg','pool.jpg'])),card('pool','pool.jpg','בריכה ומסעדה בתוך המלון','בין אימון הבוקר לאימון של אחר הצהריים: שייק ביד, מתנפח, כדור במים, והקבוצה שכבר מרגישה כמו חבר\'ה.').replace('</p>','</p>'+reels([['DHKr8LUT0fn','הקבוצה של מרץ נחתה','pool.jpg'],['CuIQjU5Bq-9','מסיבת בריכה','food.jpg']])),card('out','islands.jpg','איים, טרקטורונים, אומגות וערב קרבות','יום הפלגה בלי אימונים, שווקים בערב וערב קרבות לייב מקרוב. וכשרוצים לחגוג, פאטונג במרחק נסיעה.').replace('</p>','</p>'+reels([['CqFHjw9DXA1','יום באיים','islands.jpg'],['CqIR9XsJIF-','טרקטורונים','atv.jpg'],['ClIWuSdJfSC','אומגות בג\'ונגל','zipline.jpg']]))],S.eve)},
   btns:()=>[S.seen.t?B('ראיתי מספיק. מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1):B('ועכשיו: האימונים והקבוצה','מה תקבל: איך נראה יום אימונים, לפי הכושר שלך','tq',1),B('אני כבר רוצה להירשם','מה תקבל: הרשמה, או קודם שיחה קצרה איתי','s6')],save:1},
 s4z:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]}</p><h2>את שני הצדדים כבר ראית.</h2>`,btns:()=>[B('מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1)]},
 s5:{stage:4,bg:()=>'hotelbg.jpg',render:()=>{const g={improve:'על הבעיטה שתצא לך אחרי עשרה ימים, ועל מי שמסתכל עליה מהצד.',thai:'על תאילנד מבפנים, עם מי שכבר מכיר אותה, בלי לסדר כלום לבד.',reset:'על עשרה ימים שבהם הראש עסוק רק בדבר אחד.',people:'על קבוצה שמתחילה כזרים ונגמרת בחבר\'ה.'}[S.goal||'improve'];
-  return `<p class="round-tag">${STAGES[4]}</p><h2>על מה אתה משלם, בעצם?</h2><p class="lead">${g}</p><p class="lead">החדר והאימונים הם רק הדרך. מה שלוקחים הביתה זה שעשית משהו שלא האמנת שתעשה.</p>`+proof('"אני בספק שהייתי קופץ למים עמוקים כל כך, אם הקבוצה לא הייתה זורקת אותי"','יהונתן, טיול 11','yehonatan.jpg','https://youtu.be/Q9ZLF480T8k')+`<div class="price"><div class="big">9,000 ₪ <small>לא כולל טיסה</small></div>${facts(['2 אימונים ביום עם מאמנים תאילנדים','חדר פרטי, וארוחת בוקר במלון','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה','קבוצה ישראלית של עד 16 איש','אטרקציות, ואנים מהשדה, צילומים וערכת לוחם'])}</div>`},
+  return `<p class="round-tag">${STAGES[4]}</p><h2>על מה אתה משלם, בעצם?</h2><p class="lead">${g}</p><p class="lead">החדר והאימונים הם רק הדרך. מה שלוקחים הביתה זה שעשית משהו שלא האמנת שתעשה.</p><p class="lead"><b>לא משלמים על חדר. משלמים על מה שעשית שם, ואף אחד לא ייקח את זה ממך.</b></p>`+proof('"אני בספק שהייתי קופץ למים עמוקים כל כך, אם הקבוצה לא הייתה זורקת אותי"','יהונתן, טיול 11','yehonatan.jpg','https://youtu.be/Q9ZLF480T8k')+`<div class="price"><div class="big">9,000 ₪ <small>לא כולל טיסה</small></div>${facts(['2 אימונים ביום עם מאמנים תאילנדים','חדר פרטי, וארוחת בוקר במלון','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה','קבוצה ישראלית של עד 16 איש','אטרקציות, ואנים מהשדה, צילומים וערכת לוחם'])}</div>`},
   btns:()=>[B('אני מוכן. איך מתחילים?','מה תקבל: שתי דרכים להמשיך, בקצב שלך','s6',1)],save:1},
 s6:{stage:5,render:()=>`<p class="round-tag">${STAGES[5]}</p><h2>הפעמון מצלצל. הסיבוב הראשון שלך מתחיל.</h2><p class="lead">בזירה, הפעמון לא מסמן את הסוף. הוא מסמן את ההתחלה. מכאן אנחנו ממשיכים ביחד, ובודקים שזה מתאים לך עכשיו. שתי דרכים:</p>`,
-  btns:()=>[B('להתחיל הרשמה','מה תיתן: שם וטלפון. דמי הרישום (1,000 ₪) הם חלק מהמחיר',()=>alert0(),1),B('קודם שיחה של רבע שעה עם עדן','מה תקבל: שיחת התאמה בטלפון או בווידאו. זו לא שיחת מכירה',()=>alert0())],
+  btns:()=>[B('להתחיל הרשמה','מה תיתן: שם וטלפון. דמי הרישום (1,000 ₪) הם חלק מהמחיר',()=>alert0(),1,'wat_group.jpg'),B('קודם שיחה של רבע שעה עם עדן','מה תקבל: שיחת התאמה בטלפון או בווידאו. זו לא שיחת מכירה',()=>alert0(),0,'huddle.jpg')],
   extra:()=>`<p class="lead" style="font-size:16px;color:var(--ash)">הטיול הבא מתבשל ומחכה לכם. יוצאים כמה פעמים בשנה.</p>`}
 };
 const igv=(code,label,poster)=>`<div class="jreel" data-ig="${code}" onclick="playIg(this)" role="button" tabindex="0" aria-label="לנגן: ${label}"><img src="img/${poster}" alt="${label}"><span class="pbtn">▶</span><span class="rlab">${label}</span></div>`;
@@ -317,7 +335,7 @@ function openMe(){const asked=S.path?P[S.path].qs.filter(q=>S.asked[q[0]]).map(q
  document.getElementById('meBody').innerHTML=rows+(asked.length?`<div class="me-row"><span>שאלתי על</span><em>${asked.join(' · ')}</em></div>`:'')+
  `<div class="me-row"><span>התעניינתי קודם ב</span><em>${S.seen.t&&S.seen.h?'גם באימונים וגם במלון':S.seen.t?'אימונים':S.seen.h?'מלון ויום־יום':'עוד לא בחרתי'}</em></div>
  <div class="me-actions"><button class="btn" onclick="side('demo2')">לקבוע שיחת התאמה עם עדן</button><button class="btn btn-ghost" onclick="side('demo2')">שתחזרו אליי (שם וטלפון)</button><div class="side" id="demo2">במוקאפ הכפתור הזה עוד לא מחובר. באתר האמיתי ייפתח טופס, והתשובות שלך יצורפו אליו, כדי שעדן ידע עם מי הוא מדבר.</div></div>`;
- document.getElementById('me').classList.add('on');gAll()}
+ document.getElementById('meHero').innerHTML=S.path?compHTML(true):'';document.getElementById('me').classList.add('on');gAll()}
 function closeMe(){document.getElementById('me').classList.remove('on')}
 function setAns(k,v){S[k]=v||null;if(k==='path'){S.asked={}}st.changes=(st.changes||0)+1;saveStats();render();openMe()}
 
@@ -355,16 +373,16 @@ const EVO={beginner_m:1,beginner_f:1,trainee_m:1,trainee_f:1,released_m:1,releas
 let lastEvo=null;
 function evoState(){if(cur==='s5'||cur==='s6')return 5;if(S.fit==='good')return 2;if(S.fit==='inj')return 3;if(S.fit==='build')return 4;if(Object.keys(S.asked||{}).length)return 1;return 0}
 const LINES=['נו, מה בוחרים?','הלוחם שלך מחכה לך.','מה אתה אומר?','תבחר, ואני מתעדכן.'];
-function compHTML(){if(!S.path||cur==='gate')return '';const st=evoState(),key=S.path+'_'+S.who,lvl=(SC[cur]?SC[cur].stage:0)+1;
+let lastLvl=0;function compHTML(panel){if(!S.path||(cur==='gate'&&!panel))return '';const QS=['s2','s3','tq','hq'].includes(cur);const st=evoState(),key=S.path+'_'+S.who,lvl=(SC[cur]?SC[cur].stage:0)+1;
  const evoOn=EVO[key];const changed=evoOn&&lastEvo!==null&&lastEvo!==st;if(evoOn)lastEvo=st;
  const art=evoOn?`<div class="comp-art evo${changed?' up':''}" style="background-image:url(img/evo/${key}_${st}.jpg)">${changed?'<span class="lvup">✦ הלוחם שלך התפתח</span>':''}</div>`
   :`<div class="comp-art" style="background-image:url(img/chars/${S.path}.jpg);background-position:${S.who==='f'?'right':S.who==='m'?'left':'center'} 25%;background-size:${S.who?'200% auto':'cover'}"></div>`;
  const g=gear().slice(1).map(x=>x[0]).join(' ');
- return `<div class="comp st${st}">${art}<div class="bubble"><b>הלוחם שלך · רמה ${lvl}</b><span>${LINES[lvl%LINES.length]}</span>${g?`<em>${g}</em>`:''}${S.who?'':`<span class="who">מי מהשניים אתה? <button onclick="S.who='m';render()">הוא</button><button onclick="S.who='f';render()">היא</button></span>`}</div></div>`}
+ const up=!panel&&lvl>lastLvl&&lastLvl>0;if(!panel)lastLvl=Math.max(lastLvl,lvl);return `<div class="comp st${st}${QS||panel?' big':''}${up?' lvlup':''}">${art}<div class="bubble">${up?'<span class="lvtag">⬆ עלית רמה!</span>':(changed?'<span class="lvtag">✦ הלוחם שלך התפתח</span>':'')}<b>הלוחם שלך · רמה ${lvl}</b><span>${LINES[lvl%LINES.length]}</span>${g?`<em>${g}</em>`:''}${S.who?'':`<span class="who">מי מהשניים אתה? <button onclick="S.who='m';render()">הוא</button><button onclick="S.who='f';render()">היא</button></span>`}</div></div>`}
 
 
 // ---------- לשון נקבה למי שבחרה "היא" ----------
-const FEM=[["איזה לוחם אתה", "איזו לוחמת את"], ["אני מגיע לבד", "אני מגיעה לבד"], ["אני לא מכיר", "אני לא מכירה"], ["אני אהיה הכי חלש", "אני אהיה הכי חלשה"], ["אני יכול", "אני יכולה"], ["אני לא יודע", "אני לא יודעת"], ["אני מוכן", "אני מוכנה"], ["אני צריך", "אני צריכה"], ["עוד לא. רק מסתכל", "עוד לא. רק מסתכלת"], ["מתאמן בארץ", "מתאמנת בארץ"], ["מחפש משהו אחר", "מחפשת משהו אחר"], ["אתה כבר מתאמן. ומרגיש", "את כבר מתאמנת. ומרגישה"], ["ובכל זאת אתה פה", "ובכל זאת את פה"], ["מאיפה אתה יוצא", "מאיפה את יוצאת"], ["אתה יוצא מהחדר", "את יוצאת מהחדר"], ["אתה כבר יודע", "את כבר יודעת"], ["אתה יודע גם מה אתה בא", "את יודעת גם מה את באה"], ["אתה לא היחיד", "את לא היחידה"], ["אתה לא טס לבד", "את לא טסה לבד"], ["מה שאתה צריך", "מה שאת צריכה"], ["מה שאתה אוהב", "מה שאת אוהבת"], ["ספר לי מה עובר עליך", "ספרי לי מה עובר עלייך"], ["על מה אתה משלם", "על מה את משלמת"], ["מה אתה אומר?", "מה את אומרת?"], ["תבחר, ואני", "תבחרי, ואני"], ["בחר אחת.", "בחרי אחת."], ["מה תקבל", "מה תקבלי"], ["מה תיתן", "מה תיתני"], ["אם תשמור, בפעם הבאה שתיכנס", "אם תשמרי, בפעם הבאה שתיכנסי"], ["תמשיך מאותה", "תמשיכי מאותה"], ["שמור את ההעדפות", "שמרי את ההעדפות"], ["הלוחם שלך התפתח", "הלוחמת שלך התפתחה"], ["הלוחם שלך כמעט מלא", "הלוחמת שלך כמעט מלאה"], ["הלוחם שלך", "הלוחמת שלך"], ["מישהו כמוך יכול להיכנס", "מישהי כמוך יכולה להיכנס"], ["רק אתה, הקבוצה", "רק את, הקבוצה"], ["מתחיל מאפס", "מתחילה מאפס"], ["אוהב שקט", "אוהבת שקט"], ["יוצא לראות", "יוצאת לראות"], ["שומר על פציעה", "שומרת על פציעה"], ["צריך להיכנס לכושר", "צריכה להיכנס לכושר"], ["מה תקבלי: לינק", "מה תקבלי: לינק"], ["איך הגוף שלך מרגיש", "איך הגוף שלך מרגיש"], ["עד הערב הראשון כבר יש לך", "עד הערב הראשון כבר יש לך"], ["בא לך", "בא לך"], ["לא צריך להגיע בכושר", "לא צריכה להגיע בכושר"], ["אז בוא נשתמש", "אז בואי נשתמש"], ["ומה הכי חשוב לך", "ומה הכי חשוב לך"], ["יאללה, אני מוכנה", "יאללה, אני מוכנה"], ["לפני הצעד הראשון", "לפני הצעד הראשון"], ["את שני הצדדים כבר ראית", "את שני הצדדים כבר ראית"], ["עוצר אותך", "עוצר אותך"], ["אני כבר רוצה להירשם", "אני כבר רוצה להירשם"], ["ספר לי", "ספרי לי"], ["הבנתי. מה הלאה?", "הבנתי. מה הלאה?"]].filter(x=>x[0]!==x[1]);
+const FEM=[["? למה אני שואל","? למה אני שואל"],["והיה בדיוק במקום שלך","והייתה בדיוק במקום שלך"],["בחר את השאלה","בחרי את השאלה"],["התשובות שתקבל","התשובות שתקבלי"],["מי שבא להשתפר","מי שבא להשתפר"],["⬆ עלית רמה!","⬆ עלית רמה!"],["איזה לוחם אתה", "איזו לוחמת את"], ["אני מגיע לבד", "אני מגיעה לבד"], ["אני לא מכיר", "אני לא מכירה"], ["אני אהיה הכי חלש", "אני אהיה הכי חלשה"], ["אני יכול", "אני יכולה"], ["אני לא יודע", "אני לא יודעת"], ["אני מוכן", "אני מוכנה"], ["אני צריך", "אני צריכה"], ["עוד לא. רק מסתכל", "עוד לא. רק מסתכלת"], ["מתאמן בארץ", "מתאמנת בארץ"], ["מחפש משהו אחר", "מחפשת משהו אחר"], ["אתה כבר מתאמן. ומרגיש", "את כבר מתאמנת. ומרגישה"], ["ובכל זאת אתה פה", "ובכל זאת את פה"], ["מאיפה אתה יוצא", "מאיפה את יוצאת"], ["אתה יוצא מהחדר", "את יוצאת מהחדר"], ["אתה כבר יודע", "את כבר יודעת"], ["אתה יודע גם מה אתה בא", "את יודעת גם מה את באה"], ["אתה לא היחיד", "את לא היחידה"], ["אתה לא טס לבד", "את לא טסה לבד"], ["מה שאתה צריך", "מה שאת צריכה"], ["מה שאתה אוהב", "מה שאת אוהבת"], ["ספר לי מה עובר עליך", "ספרי לי מה עובר עלייך"], ["על מה אתה משלם", "על מה את משלמת"], ["מה אתה אומר?", "מה את אומרת?"], ["תבחר, ואני", "תבחרי, ואני"], ["בחר אחת.", "בחרי אחת."], ["מה תקבל", "מה תקבלי"], ["מה תיתן", "מה תיתני"], ["אם תשמור, בפעם הבאה שתיכנס", "אם תשמרי, בפעם הבאה שתיכנסי"], ["תמשיך מאותה", "תמשיכי מאותה"], ["שמור את ההעדפות", "שמרי את ההעדפות"], ["הלוחם שלך התפתח", "הלוחמת שלך התפתחה"], ["הלוחם שלך כמעט מלא", "הלוחמת שלך כמעט מלאה"], ["הלוחם שלך", "הלוחמת שלך"], ["מישהו כמוך יכול להיכנס", "מישהי כמוך יכולה להיכנס"], ["רק אתה, הקבוצה", "רק את, הקבוצה"], ["מתחיל מאפס", "מתחילה מאפס"], ["אוהב שקט", "אוהבת שקט"], ["יוצא לראות", "יוצאת לראות"], ["שומר על פציעה", "שומרת על פציעה"], ["צריך להיכנס לכושר", "צריכה להיכנס לכושר"], ["מה תקבלי: לינק", "מה תקבלי: לינק"], ["איך הגוף שלך מרגיש", "איך הגוף שלך מרגיש"], ["עד הערב הראשון כבר יש לך", "עד הערב הראשון כבר יש לך"], ["בא לך", "בא לך"], ["לא צריך להגיע בכושר", "לא צריכה להגיע בכושר"], ["אז בוא נשתמש", "אז בואי נשתמש"], ["ומה הכי חשוב לך", "ומה הכי חשוב לך"], ["יאללה, אני מוכנה", "יאללה, אני מוכנה"], ["לפני הצעד הראשון", "לפני הצעד הראשון"], ["את שני הצדדים כבר ראית", "את שני הצדדים כבר ראית"], ["עוצר אותך", "עוצר אותך"], ["אני כבר רוצה להירשם", "אני כבר רוצה להירשם"], ["ספר לי", "ספרי לי"], ["הבנתי. מה הלאה?", "הבנתי. מה הלאה?"]].filter(x=>x[0]!==x[1]);
 function genderize(root){if(S.who!=='f'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.proof,.video,.jreel,cite,.tl-q')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
  let n;while(n=w.nextNode()){let v=n.nodeValue,o=v;for(const [m,f,re] of FEMRE){v=v.replace(re,f)}if(v!==o)n.nodeValue=v}}
 const FEMRE=FEM.map(([m,f])=>[m,f,new RegExp('(?<![\\u05d0-\\u05ea])'+m.replace(/[.?*+^$()|[\]\\]/g,'\\$&')+'(?![\\u05d0-\\u05ea])','g')]);
@@ -379,7 +397,7 @@ let reached=0;function maxStage(){return reached+1}
 function side(id){const e=document.getElementById(id);if(e)e.classList.toggle('on')}
 function render(){
   const sc=SC[cur];reached=Math.max(reached,sc.stage);
-  const btns=(sc.btns?sc.btns():[]).map((b,i)=>`<button class="choice${b.p?' primary':''}${b.rec?' isrec':''}" data-i="${i}">${b.rec?'<span class="rec">מומלץ בשבילך</span>':''}${b.t}${b.s?`<small>${b.s}</small>`:''}<span class="arrow">←</span></button>`).join('');
+  const btns=(sc.btns?sc.btns():[]).map((b,i)=>`<button class="choice${b.p?' primary':''}${b.rec?' isrec':''}${b.bg?' photo':''}" data-i="${i}"${b.bg?` style="--bg:url(img/${b.bg})"`:''}>${b.rec?'<span class="rec">מומלץ בשבילך</span>':''}${b.t}${b.s?`<small>${b.s}</small>`:''}<span class="arrow">←</span></button>`).join('');
   const bg=sc.bg?`<div class="bg"><img src="img/${sc.bg()}" alt=""></div>`:'';
   document.getElementById('stage').innerHTML=`<section class="scene on">${bg}<div class="inner">${sc.render()}${btns?compHTML()+`<div class="choices">${btns}</div>`:''}${sc.extra?sc.extra():''}${sc.save?SAVE:''}<div class="side" id="demo">במוקאפ הכפתור הזה עוד לא מחובר.</div></div></section>`;
   const list=sc.btns?sc.btns():[];document.querySelectorAll('#stage .choices .choice').forEach(el=>el.onclick=()=>{const c=document.querySelector('#stage .comp');if(c)c.classList.add('go');const b=list[+el.dataset.i];typeof b.go==='function'?b.go():go(b.go)});
