@@ -195,6 +195,12 @@ a.choice{text-decoration:none}
 @media(min-width:600px){.top .logo img{height:18px!important}.top .logo img.mark{height:34px!important}}
 .scene:has(.chars){padding-top:140px}.scene:has(.chars) .bg{bottom:auto;height:110svh}.scene:has(.chars) .bg img{object-position:center 75%;filter:brightness(.42) saturate(.9)}
 @media(max-width:420px){.top{gap:8px}.top .quick{padding:0 12px;font-size:14px}.mebtn{padding:0 10px;font-size:13px}}
+
+/* אזור לחיצה ≥44px בלי לשנות מראה */
+.top .logo{min-height:44px}
+.why,.whatis,.tlink{position:relative}
+.why::before,.whatis::before{content:"";position:absolute;inset:-10px -4px}
+.tlink{display:inline-block;padding-block:12px;margin-block:-12px}
 </style></head><body>
 <header class="top">
   <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img class="mark" src="_shared/img/skibarts_mark_real_cream.png" alt=""><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
@@ -223,7 +229,7 @@ const D=id=>`https://drive.google.com/file/d/${id}/view`;
 const card=(k,img,h,p,clip)=>`<article class="perk" data-k="${k}"><span class="foryou">בשבילך</span><img src="img/${img}" alt="${h}"><div><h3>${h}</h3><p>${p}</p>${clip?`<a class="vslot" href="${D(clip[0])}" target="_blank" rel="noopener">🎬 ${clip[1]} ▶</a>`:''}</div></article>`;
 // כפתור: t=כותרת, s=מה תקבל, go=מסך או פונקציה, p=ראשי
 const B=(t,s,go,p,bg)=>({t,s,go,p,bg});
-const POS={'btn/g_reset.jpg':'center 25%','btn/q_alone.jpg':'center 35%','btn/ropes.jpg':'center 40%','btn/reg.jpg':'center 20%','btn/b_hotel.jpg':'center 30%','btn/call.jpg':'center 30%'};
+const POS={'btn/q_babydog.jpg':'center 45%','btn/q_hurt.jpg':'35% center','btn/g_reset.jpg':'center 25%','btn/q_alone.jpg':'center 35%','btn/ropes.jpg':'center 40%','btn/reg.jpg':'center 20%','btn/b_hotel.jpg':'center 30%','btn/call.jpg':'center 30%'};
 
 // ---------- תוכן לפי דמות ----------
 const P={
@@ -378,7 +384,7 @@ function heroToggle(){document.getElementById('hero').classList.toggle('open')}
 
 let halfShown=false;
 function halfway(){if(halfShown||!SC[cur]||SC[cur].stage<3)return;halfShown=true;const g=gear();
- const d=document.getElementById('half');d.innerHTML=`<div class="half-card"><div class="ftr-art" style="background-image:url(img/chars/${S.path}.jpg);background-size:cover;width:90px;height:112px;margin:0 auto"></div><h3>הלוחם שלך כמעט מלא</h3><p>עברת חצי מהדרך. מהתשובות שלך אני כבר מתחיל לבנות לך מסלול שמתאים לך: ${g.slice(1).map(x=>x[1]).join(' · ')}.</p><button class="btn" onclick="document.getElementById('half').classList.remove('on')">יאללה, ממשיכים</button></div>`;d.classList.add('on')}
+ const d=document.getElementById('half');d.innerHTML=`<div class="half-card"><div class="ftr-art" style="background-image:url(img/evo/${S.path}_${S.who||'m'}_${evoState()}.jpg);background-size:cover;background-position:center 30%;width:96px;height:128px;margin:0 auto;border-radius:14px"></div><h3>עברת חצי מהדרך</h3><p> מהתשובות שלך אני כבר מתחיל לבנות לך מסלול שמתאים לך: ${g.slice(1).map(x=>x[1]).join(' · ')}.</p><button class="btn" onclick="document.getElementById('half').classList.remove('on')">יאללה, ממשיכים</button></div>`;d.classList.add('on')}
 
 
 // ---------- הלוחם שלך ברגע הבחירה ----------
@@ -419,7 +425,7 @@ function render(){
   document.getElementById('stages').innerHTML=STAGES.map((n,i)=>{const cls=cur==='gate'&&!reached?'':(i===sc.stage&&cur!=='gate'?'now':(i<=reached?'done':''));return `<button class="stg ${cls}" ${cls==='done'?`onclick="jumpStage(${i})"`:'disabled'}><i></i><span>${n}</span></button>`}).join('');
   document.getElementById('backbtn').style.display=hist.length?'':'none';
   if(cur==='gate'&&localStorage.getItem('skb_journey'))document.getElementById('welcome').classList.add('on');
-  renderHero();gAll();setTimeout(()=>{halfway();gAll()},900);scrollTo(0,0);
+  renderHero();gAll();halfway();gAll();scrollTo(0,0);
 }
 const SAVE=`<div class="savebox"><button class="savebtn" onclick="savePrefs(this)">💾 שמור את ההעדפות שלי</button> <button class="whatis" onclick="this.nextElementSibling.classList.toggle('on')">מה זה אומר?</button><div class="side">אם תשמור, בפעם הבאה שתיכנס לאתר מהמכשיר הזה תמשיך מאותה נקודה, בלי להתחיל מההתחלה. נשמר רק בדפדפן שלך: איזו דמות בחרת ומה עניין אותך. בלי שם ובלי טלפון. אפשר למחוק בכל רגע.</div></div>`;
 function savePrefs(b){localStorage.setItem('skb_journey',JSON.stringify({cur,hist,S:{...S,fit:S.fit==='inj'?null:S.fit}}));b.textContent='✓ נשמר';b.classList.add('done')}
