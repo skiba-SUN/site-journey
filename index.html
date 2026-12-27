@@ -223,6 +223,12 @@ a.choice{text-decoration:none}
 #tonext{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;z-index:40;display:none;min-height:46px;padding:0 24px;border-radius:999px;border:0;background:var(--tchelet);color:#000;font:inherit;font-size:16px;font-weight:800;box-shadow:0 6px 24px #000c;cursor:pointer}#tonext.on{display:block}
 .waplan{display:block;width:100%;margin-top:12px;min-height:48px;border-radius:16px;border:1.5px solid #ECE8E033;background:none;color:var(--bone);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .shortcut{display:block;margin:18px auto 0;background:none;border:0;color:#ECE8E0cc;font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:4px;min-height:44px;cursor:pointer}
+.embed .top .logo{display:none}.embed .top .mebtn{margin-inline-start:0!important}.embed .top{justify-content:space-between}
+@media(max-width:700px){.embed .top{padding-block:5px;border-bottom:0}.embed .top .mebtn,.embed .top .quick{min-height:38px;padding:0 12px;font-size:13px}
+.embed .navbar{z-index:51;top:48px;padding:3px var(--gut) 7px;backdrop-filter:none}
+.embed .stg:not(.now) span{display:none}.embed .stg.now span{white-space:nowrap}.embed .stg:first-child span{align-self:flex-start}.embed .stg:last-child span{align-self:flex-end}
+.embed #backbtn{position:absolute;top:-43px;left:50%;transform:translateX(-50%);min-height:38px;font-size:0;padding:0 12px}.embed #backbtn:before{content:"→ חזרה";font-size:13px}
+.embed .scene{padding-top:104px}.embed .scene:has(.chars){padding-top:84px}}
 </style></head><body>
 <header class="top">
   <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img class="mark" src="_shared/img/skibarts_mark_real_cream.png" alt=""><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
@@ -237,14 +243,18 @@ a.choice{text-decoration:none}
 const STAGES=['מי אני','האם זה בשבילך','לאן אפשר להגיע','ככה זה נראה אצלנו','על מה משלמים','הפעמון'];
 const S={path:null,goal:null,fit:null,eve:null,seen:{t:0,h:0},asked:{}};
 let hist=[], cur='gate';
-// ===== קישורים, והטיול הקרוב (מקור: CRM, לשונית טיולים) =====
+// ===== קישורים, והטיול הבא =====
+// דפדפן שחוסם אחסון בתוך אתר אחר: המסע ממשיך לעבוד, רק בלי שמירה
+const store=(()=>{try{const s=window.localStorage;s.getItem('x');return s}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=v},removeItem:k=>{delete m[k]}}}})();
+// בתוך האתר: בלי לוגו כפול, ודיווח לאתר על שם המסך בלבד (בלי תשובות)
+const EMBED=window.parent!==window;if(EMBED)document.documentElement.classList.add('embed');
+const tell=n=>{if(EMBED)parent.postMessage({skbJourney:n},'https://www.skibarts.com')};
 const LINK={book:'https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ0tciDRIkzKCzKP8J8pm2BNeMwVixC_At3bOWNFRzFjWWRYdZvvo7QuGu9Ir56FVrEpsehYBo8C',form:'https://www.skibarts.com/contact-10',wa:'https://wa.me/972555614104'};
-function out(k,q){st.out=st.out||{};st.out[k]=(st.out[k]||0)+1;saveStats();window.open(LINK[k]+(q||''),'_blank','noopener')}
-const TRIP={name:'פוקט, מרץ 2027',dates:'18 עד 28 במרץ 2027',until:'25 בפברואר',last:'2027-02-25'};
-const tripOpen=()=>new Date()<=new Date(TRIP.last+'T23:59:59');
-const tripHTML=()=>tripOpen()?`<div class="trip"><span>הטיול הקרוב</span><b>${TRIP.dates}</b><small>פוקט, תאילנד. ההרשמה פתוחה עד ${TRIP.until}.</small></div>`:`<div class="trip"><span>הטיול הבא</span><b>התאריך ייסגר בקרוב</b><small>יוצאים כמה פעמים בשנה. אפשר להשאיר פרטים ולשמוע ראשונים.</small></div>`;
-const st=JSON.parse(localStorage.getItem('skb_stats')||'{"backs":0,"jumps":0,"paths":[],"visits":0}');st.visits++;saveStats();
-function saveStats(){localStorage.setItem('skb_stats',JSON.stringify(st))}
+function out(k,q){tell('out_'+k);st.out=st.out||{};st.out[k]=(st.out[k]||0)+1;saveStats();window.open(LINK[k]+(q||''),'_blank','noopener')}
+// אין תאריך סגור לטיול הבא (עדן 27.12.2026). נסגר תאריך? מחזירים כאן, אחרי בדיקה ב-CRM לשונית טיולים
+const tripHTML=()=>`<div class="trip"><span>הטיול הבא</span><b>התאריך הבא ייקבע בקרוב</b><small>יוצאים כמה פעמים בשנה. אפשר להשאיר פרטים ולשמוע ראשונים.</small></div>`;
+const st=JSON.parse(store.getItem('skb_stats')||'{"backs":0,"jumps":0,"paths":[],"visits":0}');st.visits++;saveStats();
+function saveStats(){store.setItem('skb_stats',JSON.stringify(st))}
 const LOCAL=new Set(['6uQUtEQBJDg', 'AzRrdDWd-nE', 'StkqFOrWGpA', 'owOUdlXS-lI', 'vN-dxxKiOxE', 'XWBBmu8SUG4', 'J3o-iSTaTM0', 'A3CXdZ9RP8M', 'n5OCuen_MkE', 'VNGLz4ZXZO4', 'aVUbHmGr2-g', 'kPMbgdmw2o8', 'JRjHJZeFQ9k', 'orJGK1RTO08', 'ZeM0ztlKjo4', '6BVikOFirJM', 'DsdElerFOc4', 'CmpKlwHK1CA', 'IchTJqyMABk', 'I8WChnWSENE', 'R_NvdebGShE']);
 const yt=id=>LOCAL.has(id)?`img/people/${id}.jpg`:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const vid=(id,label,url)=>`<div class="video" data-yt="${id}" onclick="playIn(this)" role="button" tabindex="0" aria-label="לנגן: ${label}"><img src="${yt(id)}" alt="${label}" onerror="this.src='img/pads.jpg'"><span class="pbtn">▶</span><span class="play">${label} · מתנגן כאן</span></div>`;
@@ -361,7 +371,7 @@ s5:{stage:4,bg:()=>'hotelbg.jpg',render:()=>{const g={improve:'על הבעיטה
   return `<p class="round-tag">${STAGES[4]}</p><h2>על מה אתה משלם, בעצם?</h2><p class="lead">${g}</p><p class="lead">החדר והאימונים הם רק הדרך. הביתה לוקחים משהו שלא האמנת שתעשה.</p>`+proof('"יישמתי על עצמי השבוע שאני יכול לתת הרבה יותר ממה שחשבתי שאני מסוגל לתת."','מיכאל, אחרי שבוע בצפון')+``+proof('"אני בספק שהייתי קופץ למים עמוקים כל כך, אם הקבוצה לא הייתה זורקת אותי"','יהונתן, טיול 11','yehonatan.jpg','https://youtu.be/Q9ZLF480T8k')+`${tripHTML()}<div class="price"><div class="big">9,000 ₪ <small>לא כולל טיסה</small></div>${facts(['2 אימונים ביום עם מאמנים תאילנדים','חדר פרטי, וארוחת בוקר במלון','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה','קבוצה ישראלית של עד 16 איש','אטרקציות, ואנים מהשדה, צילומים וערכת לוחם'])}</div>`},
   btns:()=>[B('אני מוכן. איך מתחילים?','מה תקבל: שתי דרכים להמשיך, בקצב שלך','s6',1)],save:1},
 s6:{stage:5,render:()=>`<p class="round-tag">${STAGES[5]}</p><h2>${S.path&&!S.guess?'זה המסלול שלך.':'הפעמון מצלצל.'}</h2>${planHTML()}${tripHTML()}<p class="lead">הפעמון פותח את הסיבוב הראשון. מכאן ממשיכים ביחד, ובודקים שזה מתאים לך עכשיו. שתי דרכים:</p>`,
-  btns:()=>[B('להתחיל הרשמה','מה תיתן: הפרטים שלך והמועד שמתאים לך. דמי הרישום (1,000 ₪) הם חלק מהמחיר',()=>out('form'),1,'btn/reg.jpg'),B('קודם שיחה של רבע שעה עם עדן','מה תקבל: יומן עם שעות פנויות. שיחת התאמה, לא שיחת מכירה',()=>out('book'),0,'btn/call.jpg')],
+  btns:()=>[B('להתחיל הרשמה','מה תיתן: הפרטים שלך והתקופה שמתאימה לך. דמי הרישום (1,000 ₪) הם חלק מהמחיר',()=>out('form'),1,'btn/reg.jpg'),B('קודם שיחה של רבע שעה עם עדן','מה תקבל: יומן עם שעות פנויות. שיחת התאמה, לא שיחת מכירה',()=>out('book'),0,'btn/call.jpg')],
   extra:()=>S.path&&!S.guess?`<button class="waplan" onclick="sendPlan()">לשלוח לעדן את המסלול שלי בוואטסאפ</button>`:''}
 };
 const igv=(code,label,poster)=>`<div class="jreel" data-ig="${code}" onclick="playIg(this)" role="button" tabindex="0" aria-label="לנגן: ${label}"><img src="img/${poster}" alt="${label}"><span class="pbtn">▶</span><span class="rlab">${label}</span></div>`;
@@ -389,7 +399,7 @@ function sendPlan(){const l=['path','goal','fit','eve'].filter(k=>S[k]&&!(k==='f
 function quick(){if(!S.path){S.path='beginner';S.guess=1}go('s5');const p=document.querySelector('#stage .trip');if(p)scrollTo(0,p.getBoundingClientRect().top+scrollY-190)}
 // כפתור "להמשך" שצף למטה כל עוד הבחירות מתחת לקצה המסך
 let nextObs=null;function watchNext(){const n=document.getElementById('tonext'),c=document.querySelector('#stage .choices');if(nextObs)nextObs.disconnect();n.classList.remove('on');if(!c||cur==='s6')return;nextObs=new IntersectionObserver(e=>{const r=e[e.length-1];n.classList.toggle('on',!r.isIntersecting&&r.boundingClientRect.top>innerHeight)},{rootMargin:'0px 0px 40% 0px'});nextObs.observe(c)}
-function toNext(){const c=document.querySelector('#stage .choices');if(c)c.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function toNext(){const c=document.querySelector('#stage .choices');if(c){const r=c.getBoundingClientRect();scrollTo({top:scrollY+r.top-Math.max(170,(innerHeight-r.height)/2),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 const SHORT=`<button class="shortcut" onclick="st.short=(st.short||0)+1;saveStats();go('s6')">מספיק לי, ישר למסלול שלי ←</button>`;
 
 
@@ -479,13 +489,13 @@ function render(){
   // שלבים
   document.getElementById('stages').innerHTML=STAGES.map((n,i)=>{const cls=cur==='gate'&&!reached?'':(i===sc.stage&&cur!=='gate'?'now':(i<=reached?'done':''));return `<button class="stg ${cls}" ${cls==='done'?`onclick="jumpStage(${i})"`:'disabled'}><i></i><span>${n}</span></button>`}).join('');
   document.getElementById('backbtn').style.display=hist.length?'':'none';
-  if(cur==='gate'&&localStorage.getItem('skb_journey'))document.getElementById('welcome').classList.add('on');
-  renderHero();gAll();halfway();gAll();scrollTo(0,0);
+  if(cur==='gate'&&store.getItem('skb_journey'))document.getElementById('welcome').classList.add('on');
+  renderHero();gAll();halfway();gAll();scrollTo(0,0);if(render.last!==cur)tell('screen_'+(render.last=cur));
 }
 const SAVE=`<div class="savebox"><button class="savebtn" onclick="savePrefs(this)">💾 שמור את ההעדפות שלי</button> <button class="whatis" onclick="this.nextElementSibling.classList.toggle('on')">מה זה אומר?</button><div class="side">אם תשמור, בפעם הבאה שתיכנס לאתר מהמכשיר הזה תמשיך מאותה נקודה, בלי להתחיל מההתחלה. נשמר רק בדפדפן שלך: איזו דמות בחרת ומה עניין אותך. בלי שם ובלי טלפון. אפשר למחוק בכל רגע.</div></div>`;
-function savePrefs(b){localStorage.setItem('skb_journey',JSON.stringify({cur,hist,S:{...S,fit:S.fit==='inj'?null:S.fit}}));b.textContent='✓ נשמר';b.classList.add('done')}
-function resume(){const s=JSON.parse(localStorage.getItem('skb_journey')||'null');if(!s)return;Object.assign(S,s.S);hist=s.hist||[];cur=s.cur;render()}
-function forget(){localStorage.removeItem('skb_journey');document.getElementById('welcome').classList.remove('on')}
+function savePrefs(b){store.setItem('skb_journey',JSON.stringify({cur,hist,S:{...S,fit:S.fit==='inj'?null:S.fit}}));b.textContent='✓ נשמר';b.classList.add('done')}
+function resume(){const s=JSON.parse(store.getItem('skb_journey')||'null');if(!s)return;Object.assign(S,s.S);hist=s.hist||[];cur=s.cur;render()}
+function forget(){store.removeItem('skb_journey');document.getElementById('welcome').classList.remove('on')}
 render();
 </script>
 </body></html>
