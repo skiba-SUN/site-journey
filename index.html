@@ -3,7 +3,7 @@
 <html lang="he" dir="rtl" style="color-scheme:dark"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מחנה אימונים בתאילנד | סקיבה ארטס · מוקאפ</title>
+<title>טיול בהתאמה אליכם | סקיבה ארטס</title>
 <link rel="stylesheet" href="_shared/site.css">
 <style>
 body{overflow-x:hidden}
@@ -204,10 +204,18 @@ a.choice{text-decoration:none}
 
 .halfexit{display:block;margin:14px auto 0;background:none;border:0;color:#ECE8E0a6;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer}
 .half-card .side{text-align:right;font-size:14px}
+.trip{margin-top:22px;padding:16px 20px;border-radius:16px;border:1.5px solid var(--tchelet);background:#5FB2F714}
+.trip span{display:block;font-size:14px;color:var(--ash)}.trip b{display:block;font-size:26px;line-height:1.3}.trip small{font-size:15px;color:var(--ash)}
+.plan{margin-top:20px;border-radius:18px;background:#121212;border:1px solid #fff2;padding:4px 20px}
+.plan>div{padding:14px 0;border-bottom:1px solid #fff1}.plan>div:last-child{border:0}
+.plan small{display:block;color:var(--tchelet);font-size:14px;font-weight:700}.plan p{font-size:17px;line-height:1.5;margin:3px 0 0}
+.plannote{font-size:14px;color:var(--ash);margin-top:12px;line-height:1.5}
+.waplan{display:block;width:100%;margin-top:12px;min-height:48px;border-radius:16px;border:1.5px solid #ECE8E033;background:none;color:var(--bone);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.shortcut{display:block;margin:18px auto 0;background:none;border:0;color:#ECE8E0cc;font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:4px;min-height:44px;cursor:pointer}
 </style></head><body>
 <header class="top">
   <a class="logo" href="#" onclick="hist=[];go('gate',1);return false" aria-label="סקיבה ארטס, חזרה להתחלה"><img class="mark" src="_shared/img/skibarts_mark_real_cream.png" alt=""><img src="_shared/img/skibarts_wordmark_cream.png" alt="SKIBARTS"></a>
-  <button class="mebtn" onclick="openMe()" style="margin-inline-start:auto">ההעדפות שלי</button><a class="btn quick" href="#" onclick="if(!S.path)S.path='beginner';go('s5');return false">כמה ומתי</a>
+  <button class="mebtn" onclick="openMe()" style="margin-inline-start:auto">ההעדפות שלי</button><a class="btn quick" href="#" onclick="quick();return false">כמה ומתי</a>
 </header>
 <nav class="navbar" aria-label="השלבים"><div id="stages"></div><button id="backbtn" onclick="back()">→ חזרה / לשנות את התשובה</button></nav>
 <main id="stage"></main>
@@ -215,9 +223,15 @@ a.choice{text-decoration:none}
 <aside id="hero" hidden></aside>
 <div class="me" id="me" onclick="if(event.target===this)closeMe()"><div class="me-card"><div class="me-head"><h3>ההעדפות שלי</h3><button onclick="closeMe()" aria-label="סגירה">✕</button></div><div id="meHero"></div><p class="muted" style="font-size:14px">מה סיפרת לי עד עכשיו. אפשר לשנות כל העדפה כאן, בלי לעבור שוב על הכול.</p><div id="meBody"></div></div></div>
 <script>// ===== מנוע המסע: מסכים, שלבים, היסטוריה =====
-const STAGES=['איזה לוחם אתה','האם זה בשבילך','לאן אפשר להגיע','ככה זה נראה אצלנו','על מה משלמים','הפעמון'];
+const STAGES=['מי אני','האם זה בשבילך','לאן אפשר להגיע','ככה זה נראה אצלנו','על מה משלמים','הפעמון'];
 const S={path:null,goal:null,fit:null,eve:null,seen:{t:0,h:0},asked:{}};
 let hist=[], cur='gate';
+// ===== קישורים, והטיול הקרוב (מקור: CRM, לשונית טיולים) =====
+const LINK={book:'https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ0tciDRIkzKCzKP8J8pm2BNeMwVixC_At3bOWNFRzFjWWRYdZvvo7QuGu9Ir56FVrEpsehYBo8C',form:'https://www.skibarts.com/contact-10',wa:'https://wa.me/972555614104'};
+function out(k,q){st.out=st.out||{};st.out[k]=(st.out[k]||0)+1;saveStats();window.open(LINK[k]+(q||''),'_blank','noopener')}
+const TRIP={name:'פוקט, מרץ 2027',dates:'18 עד 28 במרץ 2027',until:'25 בפברואר',last:'2027-02-25'};
+const tripOpen=()=>new Date()<=new Date(TRIP.last+'T23:59:59');
+const tripHTML=()=>tripOpen()?`<div class="trip"><span>הטיול הקרוב</span><b>${TRIP.dates}</b><small>פוקט, תאילנד. ההרשמה פתוחה עד ${TRIP.until}.</small></div>`:`<div class="trip"><span>הטיול הבא</span><b>התאריך ייסגר בקרוב</b><small>יוצאים כמה פעמים בשנה. אפשר להשאיר פרטים ולשמוע ראשונים.</small></div>`;
 const st=JSON.parse(localStorage.getItem('skb_stats')||'{"backs":0,"jumps":0,"paths":[],"visits":0}');st.visits++;saveStats();
 function saveStats(){localStorage.setItem('skb_stats',JSON.stringify(st))}
 const LOCAL=new Set(['6uQUtEQBJDg', 'AzRrdDWd-nE', 'StkqFOrWGpA', 'owOUdlXS-lI', 'vN-dxxKiOxE', 'XWBBmu8SUG4', 'J3o-iSTaTM0', 'A3CXdZ9RP8M', 'n5OCuen_MkE', 'VNGLz4ZXZO4', 'aVUbHmGr2-g', 'kPMbgdmw2o8', 'JRjHJZeFQ9k', 'orJGK1RTO08', 'ZeM0ztlKjo4', '6BVikOFirJM', 'DsdElerFOc4', 'CmpKlwHK1CA', 'IchTJqyMABk', 'I8WChnWSENE', 'R_NvdebGShE']);
@@ -280,10 +294,10 @@ const GOALS={improve:['להשתפר באמת באגרוף','t'],thai:['לראו�
 
 // ---------- המסכים ----------
 const SC={
-gate:{stage:0,bg:()=>'gatebg.jpg',render:()=>`<p class="round-tag">בחר את הלוחם שלך</p><h1>מי אתה עכשיו?</h1>
-  <div class="welcome" id="welcome">ברוך שובך 👋 שמרתי איפה עצרת. <button class="savebtn" onclick="resume()">להמשיך מאותה נקודה</button> <button class="whatis" onclick="forget()">להתחיל מחדש</button></div>
-  <p class="lead">ארבעה סוגים של אנשים מגיעים איתי לתאילנד. בחר את מי שהכי דומה לך, וממנו נמשיך.</p>
-  <div class="chars">${[['beginner','אף פעם לא התאמנתי','אבל משהו בזה לא עוזב אותי','blue'],['trainee','מתאמן בארץ, רוצה את הקפיצה','התקדמתי, ונתקעתי','red'],['released','השתחררתי, מחפש משהו אחר','כל העולם פתוח עכשיו','red'],['fighter','אני לוחם תחרותי','מחפש לעלות לקרבות','blue']].map(([k,b,s,c])=>`<div class="char" role="button" tabindex="0" onclick="this.classList.add('ask')" onkeydown="if(event.key==='Enter'||event.key===' ')this.classList.add('ask')"><img src="img/chars/${k}.jpg" alt="${b}"><b>${b}</b><small>${s}</small><span class="pick2"><em>זה אני:</em><button onclick="event.stopPropagation();S.who='m';pickPath('${k}')">הוא</button><button onclick="event.stopPropagation();S.who='f';pickPath('${k}')">היא</button></span></div>`).join('')}</div>`},
+gate:{stage:0,bg:()=>'gatebg.jpg',render:()=>`<p class="round-tag">טיול בהתאמה אליכם</p><h1>מי אתם עכשיו?</h1>
+  <div class="welcome" id="welcome">כיף שחזרתם 👋 שמרתי איפה עצרת. <button class="savebtn" onclick="resume()">להמשיך מאותה נקודה</button> <button class="whatis" onclick="forget()">להתחיל מחדש</button></div>
+  <p class="lead">ארבעה סוגים של אנשים מגיעים איתי לתאילנד. בחרו את מי שהכי דומה לכם, וממנו נמשיך.</p>
+  <div class="chars">${[['beginner','אף פעם לא התאמנתי','אבל משהו בזה לא עוזב אותי','blue'],['trainee','כבר באימונים בארץ, רוצה את הקפיצה','התקדמתי, ונתקעתי','red'],['released','השתחררתי, ובא לי משהו אחר','כל העולם פתוח עכשיו','red'],['fighter','לוחם או לוחמת בתחרויות','רוצה לעלות לקרב בתאילנד','blue']].map(([k,b,s,c])=>`<div class="char" role="button" tabindex="0" onclick="this.classList.add('ask')" onkeydown="if(event.key==='Enter'||event.key===' ')this.classList.add('ask')"><img src="img/chars/${k}_pair.jpg" alt="${b}"><b>${b}</b><small>${s}</small><span class="pick2"><em>זה אני:</em><button onclick="event.stopPropagation();S.who='m';pickPath('${k}')">הוא</button><button onclick="event.stopPropagation();S.who='f';pickPath('${k}')">היא</button></span></div>`).join('')}</div>`},
 s1:{stage:0,bg:()=>P[S.path].s1.bg,render:()=>{const x=P[S.path].s1;return `<p class="round-tag">${STAGES[0]}</p><h2>${x.h}</h2>${x.l.map(l=>`<p class="lead">${l}</p>`).join('')}<div class="ropes" aria-hidden="true"><span></span><span></span><span></span></div>`},
   btns:()=>[B('לעבור בין החבלים','מה תקבל: תשובות לשאלות שעוצרות אנשים כמוך','s2',1,'btn/ropes.jpg'),B('עוד לא. רק מסתכל','מה תקבל: לינק לאינסטגרם, בלי לחץ',()=>side('out'))],
   extra:()=>`<div class="side" id="out">בסדר גמור. הזירה לא בורחת. בינתיים אפשר לראות איך זה נראה מבפנים <a class="tlink" href="https://www.instagram.com/skibarts/" target="_blank" rel="noopener">באינסטגרם</a>.</div>`},
@@ -333,18 +347,34 @@ ha:{stage:3,render:()=>{S.seen.h=1;const h={rest:'יש לך חדר משלך.',po
   btns:()=>[S.seen.t?B('ראיתי מספיק. מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1):B('ועכשיו: האימונים והקבוצה','מה תקבל: איך נראה יום אימונים, לפי הכושר שלך','tq',1),B('אני כבר רוצה להירשם','מה תקבל: הרשמה, או קודם שיחה קצרה איתי','s6')],save:1},
 s4z:{stage:3,render:()=>`<p class="round-tag">${STAGES[3]}</p><h2>את שני הצדדים כבר ראית.</h2>`,btns:()=>[B('מה הלאה?','מה תקבל: על מה בעצם משלמים','s5',1)]},
 s5:{stage:4,bg:()=>'hotelbg.jpg',render:()=>{const g={improve:'על הבעיטה שתצא לך אחרי עשרה ימים, ועל מי שמסתכל עליה מהצד.',thai:'על תאילנד מבפנים, עם מי שכבר מכיר אותה, בלי לסדר כלום לבד.',reset:'על עשרה ימים שבהם הראש עסוק רק בדבר אחד.',people:'על קבוצה שמתחילה כזרים ונגמרת בחבר\'ה.'}[S.goal||'improve'];
-  return `<p class="round-tag">${STAGES[4]}</p><h2>על מה אתה משלם, בעצם?</h2><p class="lead">${g}</p><p class="lead">החדר והאימונים הם רק הדרך. מה שלוקחים הביתה זה שעשית משהו שלא האמנת שתעשה.</p><p class="lead"><b>לא משלמים על חדר. משלמים על מה שעשית שם, ואף אחד לא ייקח את זה ממך.</b></p>`+proof('"יישמתי על עצמי השבוע שאני יכול לתת הרבה יותר ממה שחשבתי שאני מסוגל לתת."','מיכאל, אחרי שבוע בצפון')+``+proof('"אני בספק שהייתי קופץ למים עמוקים כל כך, אם הקבוצה לא הייתה זורקת אותי"','יהונתן, טיול 11','yehonatan.jpg','https://youtu.be/Q9ZLF480T8k')+`<div class="price"><div class="big">9,000 ₪ <small>לא כולל טיסה</small></div>${facts(['2 אימונים ביום עם מאמנים תאילנדים','חדר פרטי, וארוחת בוקר במלון','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה','קבוצה ישראלית של עד 16 איש','אטרקציות, ואנים מהשדה, צילומים וערכת לוחם'])}</div>`},
+  return `<p class="round-tag">${STAGES[4]}</p><h2>על מה אתה משלם, בעצם?</h2><p class="lead">${g}</p><p class="lead">החדר והאימונים הם רק הדרך. מה שלוקחים הביתה זה שעשית משהו שלא האמנת שתעשה.</p><p class="lead"><b>לא משלמים על חדר. משלמים על מה שעשית שם, ואף אחד לא ייקח את זה ממך.</b></p>`+proof('"יישמתי על עצמי השבוע שאני יכול לתת הרבה יותר ממה שחשבתי שאני מסוגל לתת."','מיכאל, אחרי שבוע בצפון')+``+proof('"אני בספק שהייתי קופץ למים עמוקים כל כך, אם הקבוצה לא הייתה זורקת אותי"','יהונתן, טיול 11','yehonatan.jpg','https://youtu.be/Q9ZLF480T8k')+`${tripHTML()}<div class="price"><div class="big">9,000 ₪ <small>לא כולל טיסה</small></div>${facts(['2 אימונים ביום עם מאמנים תאילנדים','חדר פרטי, וארוחת בוקר במלון','ליווי ישראלי מרגע הזמנת הכרטיס, כולל מפגש הכנה','קבוצה ישראלית של עד 16 איש','אטרקציות, ואנים מהשדה, צילומים וערכת לוחם'])}</div>`},
   btns:()=>[B('אני מוכן. איך מתחילים?','מה תקבל: שתי דרכים להמשיך, בקצב שלך','s6',1)],save:1},
-s6:{stage:5,render:()=>`<p class="round-tag">${STAGES[5]}</p><h2>הפעמון מצלצל. הסיבוב הראשון שלך מתחיל.</h2><p class="lead">בזירה, הפעמון לא מסמן את הסוף. הוא מסמן את ההתחלה. מכאן אנחנו ממשיכים ביחד, ובודקים שזה מתאים לך עכשיו. שתי דרכים:</p>`,
-  btns:()=>[B('להתחיל הרשמה','מה תיתן: שם וטלפון. דמי הרישום (1,000 ₪) הם חלק מהמחיר',()=>alert0(),1,'btn/reg.jpg'),B('קודם שיחה של רבע שעה עם עדן','מה תקבל: שיחת התאמה בטלפון או בווידאו. זו לא שיחת מכירה',()=>alert0(),0,'btn/call.jpg')],
-  extra:()=>`<p class="lead" style="font-size:16px;color:var(--ash)">הטיול הבא מתבשל ומחכה לכם. יוצאים כמה פעמים בשנה.</p>`}
+s6:{stage:5,render:()=>`<p class="round-tag">${STAGES[5]}</p><h2>${S.path&&!S.guess?'זה המסלול שלך.':'הפעמון מצלצל.'}</h2>${planHTML()}${tripHTML()}<p class="lead">בזירה, הפעמון לא מסמן את הסוף. הוא מסמן את ההתחלה. מכאן ממשיכים ביחד, ובודקים שזה מתאים לך עכשיו. שתי דרכים:</p>`,
+  btns:()=>[B('להתחיל הרשמה','מה תיתן: הפרטים שלך והמועד שמתאים לך. דמי הרישום (1,000 ₪) הם חלק מהמחיר',()=>out('form'),1,'btn/reg.jpg'),B('קודם שיחה של רבע שעה עם עדן','מה תקבל: יומן עם שעות פנויות. שיחת התאמה, לא שיחת מכירה',()=>out('book'),0,'btn/call.jpg')],
+  extra:()=>S.path&&!S.guess?`<button class="waplan" onclick="sendPlan()">לשלוח לעדן את המסלול שלי בוואטסאפ</button>`:''}
 };
 const igv=(code,label,poster)=>`<div class="jreel" data-ig="${code}" onclick="playIg(this)" role="button" tabindex="0" aria-label="לנגן: ${label}"><img src="img/${poster}" alt="${label}"><span class="pbtn">▶</span><span class="rlab">${label}</span></div>`;
 function playIg(el){el.outerHTML=`<div class="jreel playing"><iframe src="https://www.instagram.com/reel/${el.dataset.ig}/embed" allowtransparency="true" allow="autoplay; encrypted-media" scrolling="no" title="ריל"></iframe></div>`}
 const reels=a=>`<div class="jreels">${a.map(x=>igv(...x)).join('')}</div>`;
 const album=a=>`<div class="album">${a.map(i=>`<img src="img/${i}" alt="" loading="lazy">`).join('')}</div>`;
 function order(cards,first){if(first){const i=cards.findIndex(c=>c.includes(`data-k="${first}"`));if(i>0)cards.unshift(cards.splice(i,1)[0]);cards[0]=cards[0].replace('class="perk"','class="perk mine"')}return `<div class="perks">${cards.join('')}</div>`}
-function alert0(){side('demo')}
+// ---------- המסלול האישי: מורכב רק ממה שענו, ורק מעובדות שכבר כתובות במסע ----------
+const PLAN={
+ path:{beginner:['מאיפה מתחילים','מאפס, וזה בסדר גמור. האימון הראשון הוא שיעור פרטי, והמאמן קובע את הקצב.'],trainee:['מאיפה מתחילים','מהרמה שכבר יש לך. באימון הראשון המאמן בודק אותה, ומשם עובדים על מה שתקוע.'],released:['מאיפה מתחילים','מהשחרור, בלי מסגרת ובלי לחץ. האימון הראשון הוא שיעור פרטי, לפי הרמה שלך.'],fighter:['מאיפה מתחילים','מהניסיון שלך. קרב אפשרי בתיאום מראש ובאישור המכון, לפי הרמה.']},
+ goal:{improve:['במה מתמקדים','בטכניקה: כריות אחד על אחד מול מאמן תאילנדי, בכל אימון.'],thai:['במה מתמקדים','בתאילנד עצמה: הפלגה באיים, שווקים וערב קרבות, בין האימונים.'],reset:['במה מתמקדים','בראש שקט. הכול מסודר מראש, ולא חייבים להשתתף בכל אימון ובכל פעילות.'],people:['במה מתמקדים','באנשים: קבוצה ישראלית שמתאמנת, אוכלת ויוצאת ביחד.']},
+ fit:{good:['הקצב','שני אימונים ביום, שעתיים כל אימון, וגם ספארינג לפי הרמה.'],build:['הקצב','נכנסים לכושר תוך כדי. לפני הטיול יש מפגש הכנה בארץ.'],inj:['הקצב','קודם מדברים על הפציעה בשיחת ההתאמה, ורק אז מחליטים.']},
+ eve:{rest:['אחרי האימון','חדר משלך, במרחק הליכה מהמכון.'],pool:['אחרי האימון','הבריכה במלון, עם החבר\'ה.'],out:['אחרי האימון','לצאת לראות את פוקט: שווקים, טרקטורונים ואומגות.']}};
+const planRows=()=>S.guess?[]:Object.keys(PLAN).filter(k=>S[k]&&PLAN[k][S[k]]).map(k=>[k,...PLAN[k][S[k]]]);
+function planHTML(){const rows=planRows();if(!rows.length)return '<p class="lead">עוד לא סיפרת לי על עצמך, וזה בסדר. אפשר להתחיל גם מכאן.</p>';
+ const asked=P[S.path].qs.filter(q=>S.asked[q[0]]).map(q=>q[1]);
+ return `<div class="plan">${rows.map(([k,h,x])=>`<div><small>${h} · ${LBL[k][S[k]].replace(' (לא נשמר)','')}</small><p>${x}</p></div>`).join('')}${asked.length?`<div><small>מה היה חשוב לך לדעת</small><p>${asked.join(' ')}</p></div>`:''}</div>
+ <p class="plannote">הטיול הוא טיול קבוצתי. ההתאמה אליך היא בקצב, בדגשים ובמה שעושים בין האימונים.${rows.length<4?' <button class="whatis" onclick="openMe()">להשלים עוד תשובות</button>':''}</p>`}
+// הפציעה לא נשלחת בהודעה: על זה מדברים בשיחה
+function sendPlan(){const l=['path','goal','fit','eve'].filter(k=>S[k]&&!(k==='fit'&&S.fit==='inj')).map(k=>QL[k]+': '+LBL[k][S[k]]);const asked=P[S.path].qs.filter(q=>S.asked[q[0]]).map(q=>q[1]);if(asked.length)l.push('שאלתי על: '+asked.join(' '));
+ let m='היי עדן, עברתי את המסלול באתר.\n'+l.join('\n');if(S.who==='f')for(const [,f,re] of FEMRE)m=m.replace(re,f);out('wa','?text='+encodeURIComponent(m))}
+// קיצורי דרך
+function quick(){if(!S.path){S.path='beginner';S.guess=1}go('s5');const p=document.querySelector('#stage .trip');if(p)scrollTo(0,p.getBoundingClientRect().top+scrollY-190)}
+const SHORT=`<button class="shortcut" onclick="st.short=(st.short||0)+1;saveStats();go('s6')">מספיק לי, ישר למסלול שלי ←</button>`;
 
 
 // ---------- התשובות שלי ----------
@@ -357,10 +387,10 @@ function openMe(){const asked=S.path?P[S.path].qs.filter(q=>S.asked[q[0]]).map(q
  const rows=Object.keys(QL).map(k=>`<div class="me-row"><span>${QL[k]}</span><select onchange="setAns('${k}',this.value)"><option value="">עוד לא ענית</option>${Object.entries(LBL[k]).map(([v,l])=>`<option value="${v}" ${S[k]===v?'selected':''}>${l}</option>`).join('')}</select></div>`).join('');
  document.getElementById('meBody').innerHTML=rows+(asked.length?`<div class="me-row"><span>שאלתי על</span><em>${asked.join(' · ')}</em></div>`:'')+
  `<div class="me-row"><span>התעניינתי קודם ב</span><em>${S.seen.t&&S.seen.h?'גם באימונים וגם במלון':S.seen.t?'אימונים':S.seen.h?'מלון ויום־יום':'עוד לא בחרתי'}</em></div>
- <div class="me-actions"><button class="btn" onclick="side('demo2')">לקבוע שיחת התאמה עם עדן</button><button class="btn btn-ghost" onclick="side('demo2')">שתחזרו אליי (שם וטלפון)</button><div class="side" id="demo2">במוקאפ הכפתור הזה עוד לא מחובר. באתר האמיתי ייפתח טופס, והתשובות שלך יצורפו אליו, כדי שעדן ידע עם מי הוא מדבר.</div></div>`;
+ <div class="me-actions"><button class="btn" onclick="out('book')">לקבוע שיחת התאמה עם עדן</button><button class="btn btn-ghost" onclick="out('form')">להשאיר פרטים, שתחזרו אליי</button></div>`;
  document.getElementById('meHero').innerHTML=S.path?compHTML(true):'';document.getElementById('me').classList.add('on');gAll()}
 function closeMe(){document.getElementById('me').classList.remove('on')}
-function setAns(k,v){S[k]=v||null;if(k==='path'){S.asked={}}st.changes=(st.changes||0)+1;saveStats();render();openMe()}
+function setAns(k,v){S[k]=v||null;if(k==='path'){S.asked={};S.guess=0}st.changes=(st.changes||0)+1;saveStats();render();openMe()}
 
 
 // ---------- הלוחם שלך: דמות שמתפתחת עם התשובות ----------
@@ -378,7 +408,7 @@ function renderHero(){return;const h=document.getElementById('hero');if(!S.path|
  const g=gear(),lvl=Math.min(6,(SC[cur]?SC[cur].stage:0)+1);
  const side=S.who==='f'?'right':(S.who==='m'?'left':'center');
  h.className='ftr on lvl'+lvl+(S.fit==='good'?' strong':'')+(S.fit==='inj'?' hurt':'')+(cur==='s6'?' ready':'');
- h.innerHTML=`<div class="ftr-art" style="background-image:url(img/chars/${S.path}.jpg);background-position:${side} 30%;${S.who?'background-size:200% auto':'background-size:cover'}">${S.fit==='inj'?'<span class="band">🩹</span>':''}${S.fit==='good'?'<span class="flex">💪</span>':''}${cur==='s6'?'<span class="glove">🥊</span>':''}</div>
+ h.innerHTML=`<div class="ftr-art" style="background-image:url(img/chars/${S.path}_pair.jpg);background-position:${side} 30%;${S.who?'background-size:200% auto':'background-size:cover'}">${S.fit==='inj'?'<span class="band">🩹</span>':''}${S.fit==='good'?'<span class="flex">💪</span>':''}${cur==='s6'?'<span class="glove">🥊</span>':''}</div>
  <div class="ftr-meta"><b>הלוחם שלך</b><div class="lvlbar"><i style="width:${lvl/6*100}%"></i></div><small>רמה ${lvl} מתוך 6</small>
  ${S.who?'':`<div class="who">מי מהשניים אתה? <button onclick="S.who='m';renderHero()">הוא</button><button onclick="S.who='f';renderHero()">היא</button></div>`}
  <div class="gear">${g.map(([i,l],k)=>`<span class="${k>=lastGear?'new':''}" title="${l}">${i} ${l}</span>`).join('')}</div></div>`;
@@ -387,8 +417,8 @@ function heroToggle(){document.getElementById('hero').classList.toggle('open')}
 
 
 let halfShown=false;
-function halfway(){if(halfShown||!SC[cur]||SC[cur].stage<3)return;halfShown=true;const g=gear();
- const d=document.getElementById('half');d.innerHTML=`<div class="half-card"><div class="ftr-art" style="background-image:url(img/evo/${S.path}_${S.who||'m'}_${evoState()}.jpg);background-size:cover;background-position:center 30%;width:96px;height:128px;margin:0 auto;border-radius:14px"></div><h3>עברת חצי מהדרך</h3><p> מהתשובות שלך אני כבר מתחיל לבנות לך מסלול שמתאים לך: ${g.slice(1).map(x=>x[1]).join(' · ')}.</p><button class="btn" onclick="document.getElementById('half').classList.remove('on')">יאללה, ממשיכים</button><button class="halfexit" onclick="st.halfExit=(st.halfExit||0)+1;saveStats();this.nextElementSibling.classList.add('on')">מספיק לי, שעדן יחזור אליי</button><div class="side" id="halfx">במוקאפ הכפתור הזה עוד לא מחובר. באתר האמיתי ייפתח טופס קצר (שם וטלפון), והתשובות שלך יצורפו אליו, כדי שעדן ידע עם מי הוא מדבר.</div></div>`;d.classList.add('on')}
+function halfway(){if(halfShown||S.guess||!SC[cur]||SC[cur].stage!==3)return;halfShown=true;const g=gear();
+ const d=document.getElementById('half');d.innerHTML=`<div class="half-card"><div class="ftr-art" style="background-image:url(img/evo/${S.path}_${S.who||'m'}_${evoState()}.jpg);background-size:cover;background-position:center 30%;width:96px;height:128px;margin:0 auto;border-radius:14px"></div><h3>עברת חצי מהדרך</h3><p> מהתשובות שלך אני כבר מתחיל לבנות לך מסלול. הוא מחכה לך בסוף. מה שיש בו עד עכשיו: ${g.slice(1).map(x=>x[1]).join(' · ')}.</p><button class="btn" onclick="document.getElementById('half').classList.remove('on')">יאללה, ממשיכים</button><button class="halfexit" onclick="document.getElementById('half').classList.remove('on');st.short=(st.short||0)+1;saveStats();go('s6')">ישר למסלול שלי</button><button class="halfexit" onclick="st.halfExit=(st.halfExit||0)+1;saveStats();out('form')">מספיק לי, שעדן יחזור אליי</button></div>`;d.classList.add('on')}
 
 
 // ---------- הלוחם שלך ברגע הבחירה ----------
@@ -396,16 +426,16 @@ const EVO={beginner_m:1,beginner_f:1,trainee_m:1,trainee_f:1,released_m:1,releas
 let lastEvo=null;
 function evoState(){if(cur==='s5'||cur==='s6')return 5;if(S.fit==='good')return 2;if(S.fit==='inj')return 3;if(S.fit==='build')return 4;if(Object.keys(S.asked||{}).length)return 1;return 0}
 const LINES=['נו, מה בוחרים?','הלוחם שלך מחכה לך.','מה אתה אומר?','תבחר, ואני מתעדכן.'];
-let lastLvl=0;function compHTML(panel){if(!S.path||(cur==='gate'&&!panel))return '';const QS=['s2','s3','tq','hq'].includes(cur);const st=evoState(),key=S.path+'_'+S.who,lvl=(SC[cur]?SC[cur].stage:0)+1;
+let lastLvl=0;function compHTML(panel){if(!S.path||S.guess||(cur==='gate'&&!panel))return '';const QS=['s2','s3','tq','hq'].includes(cur);const st=evoState(),key=S.path+'_'+S.who,lvl=(SC[cur]?SC[cur].stage:0)+1;
  const evoOn=EVO[key];const changed=evoOn&&lastEvo!==null&&lastEvo!==st;if(evoOn)lastEvo=st;
  const art=evoOn?`<div class="comp-art evo${changed?' up':''}" style="background-image:url(img/evo/${key}_${st}.jpg)">${changed?'<span class="lvup">✦ הלוחם שלך התפתח</span>':''}</div>`
-  :`<div class="comp-art" style="background-image:url(img/chars/${S.path}.jpg);background-position:${S.who==='f'?'right':S.who==='m'?'left':'center'} 25%;background-size:${S.who?'200% auto':'cover'}"></div>`;
+  :`<div class="comp-art" style="background-image:url(img/chars/${S.path}_pair.jpg);background-position:${S.who==='f'?'right':S.who==='m'?'left':'center'} 25%;background-size:${S.who?'200% auto':'cover'}"></div>`;
  const g=gear().slice(1).map(x=>x[0]).join(' ');
  const up=!panel&&lvl>lastLvl&&lastLvl>0;if(!panel)lastLvl=Math.max(lastLvl,lvl);return `<div class="comp st${st}${QS||panel?' big':''}${up?' lvlup':''}">${art}<div class="bubble">${up?'<span class="lvtag">⬆ עלית רמה!</span>':(changed?'<span class="lvtag">✦ הלוחם שלך התפתח</span>':'')}<b>הלוחם שלך · רמה ${lvl}</b><span>${LINES[lvl%LINES.length]}</span>${g?`<em>${g}</em>`:''}${S.who?'':`<span class="who">מי מהשניים אתה? <button onclick="S.who='m';render()">הוא</button><button onclick="S.who='f';render()">היא</button></span>`}</div></div>`}
 
 
 // ---------- לשון נקבה למי שבחרה "היא" ----------
-const FEM=[["שתחזור ממנו חזק יותר","שתחזרי ממנו חזקה יותר"],["מי שמגיע אלינו מחפש איפה לזוז, וחוזר","מי שמגיעה אלינו מחפשת איפה לזוז, וחוזרת"],["מי שבא להשתפר יקבל יותר על האימונים, ומי שבא לנקות את הראש יקבל","מי שבאה להשתפר תקבל יותר על האימונים, ומי שבאה לנקות את הראש תקבל"],["ומי שפצוע צריך שיחה","ומי שפצועה צריכה שיחה"],["כדי שתדע איפה","כדי שתדעי איפה"],["רוב מי שמגיע אלינו מגיע לבד","רוב מי שמגיעה אלינו מגיעה לבד"],["רוב מי שהגיע אלינו בעבר","רוב מי שהגיעה אלינו בעבר"],["איך אני מוריד משקל","איך אני מורידה משקל"],["אין מצב שאני נפצע","אין מצב שאני נפצעת"],["אני לוחם. אני לא צריך חופשה","אני לוחמת. אני לא צריכה חופשה"],["שתחזור ממנו","שתחזרי ממנו"],["ערכת לוחם","ערכת לוחמת"],["וערכת לוחם","וערכת לוחמת"],["אתה לוחם. ובא לך","את לוחמת. ובא לך"],["אתה כבר לא תייר במכון. המאמן בודק איך אתה זז","את כבר לא תיירת במכון. המאמן בודק איך את זזה"],["שלא האמנת שתעשה","שלא האמנת שתעשי"],["כמעט כל מי שמגיע מאפס מרגיש לפני","כמעט כל מי שמגיעה מאפס מרגישה לפני"],["מי שמגיע בלי ניסיון לא חוזר מתאילנד לוחם. הוא חוזר יודע","מי שמגיעה בלי ניסיון לא חוזרת מתאילנד לוחמת. היא חוזרת יודעת"],["שעבד בשבילו","שעבד בשבילה"],["לוחם תחרותי","לוחמת תחרותית"],["כל לוחם מגיע עם נתונים אחרים, וגם ההכנה שלו","כל לוחמת מגיעה עם נתונים אחרים, וגם ההכנה שלה"],["תראה לי","תראי לי"],["? למה אני שואל","? למה אני שואל"],["והיה בדיוק במקום שלך","והייתה בדיוק במקום שלך"],["בחר את השאלה","בחרי את השאלה"],["התשובות שתקבל","התשובות שתקבלי"],["מי שבא להשתפר","מי שבא להשתפר"],["⬆ עלית רמה!","⬆ עלית רמה!"],["איזה לוחם אתה", "איזו לוחמת את"], ["אני מגיע לבד", "אני מגיעה לבד"], ["אני לא מכיר", "אני לא מכירה"], ["אני אהיה הכי חלש", "אני אהיה הכי חלשה"], ["אני יכול", "אני יכולה"], ["אני לא יודע", "אני לא יודעת"], ["אני מוכן", "אני מוכנה"], ["אני צריך", "אני צריכה"], ["עוד לא. רק מסתכל", "עוד לא. רק מסתכלת"], ["מתאמן בארץ", "מתאמנת בארץ"], ["מחפש משהו אחר", "מחפשת משהו אחר"], ["אתה כבר מתאמן. ומרגיש", "את כבר מתאמנת. ומרגישה"], ["ובכל זאת אתה פה", "ובכל זאת את פה"], ["מאיפה אתה יוצא", "מאיפה את יוצאת"], ["אתה יוצא מהחדר", "את יוצאת מהחדר"], ["אתה כבר יודע", "את כבר יודעת"], ["אתה יודע גם מה אתה בא", "את יודעת גם מה את באה"], ["אתה לא היחיד", "את לא היחידה"], ["אתה לא טס לבד", "את לא טסה לבד"], ["מה שאתה צריך", "מה שאת צריכה"], ["מה שאתה אוהב", "מה שאת אוהבת"], ["ספר לי מה עובר עליך", "ספרי לי מה עובר עלייך"], ["על מה אתה משלם", "על מה את משלמת"], ["מה אתה אומר?", "מה את אומרת?"], ["תבחר, ואני", "תבחרי, ואני"], ["בחר אחת.", "בחרי אחת."], ["מה תקבל", "מה תקבלי"], ["מה תיתן", "מה תיתני"], ["אם תשמור, בפעם הבאה שתיכנס", "אם תשמרי, בפעם הבאה שתיכנסי"], ["תמשיך מאותה", "תמשיכי מאותה"], ["שמור את ההעדפות", "שמרי את ההעדפות"], ["הלוחם שלך התפתח", "הלוחמת שלך התפתחה"], ["הלוחם שלך כמעט מלא", "הלוחמת שלך כמעט מלאה"], ["הלוחם שלך", "הלוחמת שלך"], ["מישהו כמוך יכול להיכנס", "מישהי כמוך יכולה להיכנס"], ["רק אתה, הקבוצה", "רק את, הקבוצה"], ["מתחיל מאפס", "מתחילה מאפס"], ["אוהב שקט", "אוהבת שקט"], ["יוצא לראות", "יוצאת לראות"], ["שומר על פציעה", "שומרת על פציעה"], ["צריך להיכנס לכושר", "צריכה להיכנס לכושר"], ["מה תקבלי: לינק", "מה תקבלי: לינק"], ["איך הגוף שלך מרגיש", "איך הגוף שלך מרגיש"], ["עד הערב הראשון כבר יש לך", "עד הערב הראשון כבר יש לך"], ["בא לך", "בא לך"], ["לא צריך להגיע בכושר", "לא צריכה להגיע בכושר"], ["אז בוא נשתמש", "אז בואי נשתמש"], ["ומה הכי חשוב לך", "ומה הכי חשוב לך"], ["יאללה, אני מוכנה", "יאללה, אני מוכנה"], ["לפני הצעד הראשון", "לפני הצעד הראשון"], ["את שני הצדדים כבר ראית", "את שני הצדדים כבר ראית"], ["עוצר אותך", "עוצר אותך"], ["אני כבר רוצה להירשם", "אני כבר רוצה להירשם"], ["ספר לי", "ספרי לי"], ["הבנתי. מה הלאה?", "הבנתי. מה הלאה?"]].filter(x=>x[0]!==x[1]);
+const FEM=[["רוב מי שהגיע אלינו בעבר, והיה בדיוק במקום שלך, שאל","רוב מי שהגיעו אלינו בעבר, והיו בדיוק במקום שלך, שאלו"],["תבחר, ואני מתעדכן","תבחרי, ואני מתעדכנת"],["לוחם תחרותי","לוחמת תחרותית"],["שתחזור ממנו חזק יותר","שתחזרי ממנו חזקה יותר"],["מי שמגיע אלינו מחפש איפה לזוז, וחוזר","מי שמגיעה אלינו מחפשת איפה לזוז, וחוזרת"],["מי שבא להשתפר יקבל יותר על האימונים, ומי שבא לנקות את הראש יקבל","מי שבאה להשתפר תקבל יותר על האימונים, ומי שבאה לנקות את הראש תקבל"],["ומי שפצוע צריך שיחה","ומי שפצועה צריכה שיחה"],["כדי שתדע איפה","כדי שתדעי איפה"],["רוב מי שמגיע אלינו מגיע לבד","רוב מי שמגיעה אלינו מגיעה לבד"],["רוב מי שהגיע אלינו בעבר","רוב מי שהגיעה אלינו בעבר"],["איך אני מוריד משקל","איך אני מורידה משקל"],["אין מצב שאני נפצע","אין מצב שאני נפצעת"],["אני לוחם. אני לא צריך חופשה","אני לוחמת. אני לא צריכה חופשה"],["שתחזור ממנו","שתחזרי ממנו"],["ערכת לוחם","ערכת לוחמת"],["וערכת לוחם","וערכת לוחמת"],["אתה לוחם. ובא לך","את לוחמת. ובא לך"],["אתה כבר לא תייר במכון. המאמן בודק איך אתה זז","את כבר לא תיירת במכון. המאמן בודק איך את זזה"],["שלא האמנת שתעשה","שלא האמנת שתעשי"],["כמעט כל מי שמגיע מאפס מרגיש לפני","כמעט כל מי שמגיעה מאפס מרגישה לפני"],["מי שמגיע בלי ניסיון לא חוזר מתאילנד לוחם. הוא חוזר יודע","מי שמגיעה בלי ניסיון לא חוזרת מתאילנד לוחמת. היא חוזרת יודעת"],["שעבד בשבילו","שעבד בשבילה"],["לוחם תחרותי","לוחמת תחרותית"],["כל לוחם מגיע עם נתונים אחרים, וגם ההכנה שלו","כל לוחמת מגיעה עם נתונים אחרים, וגם ההכנה שלה"],["תראה לי","תראי לי"],["? למה אני שואל","? למה אני שואל"],["והיה בדיוק במקום שלך","והייתה בדיוק במקום שלך"],["בחר את השאלה","בחרי את השאלה"],["התשובות שתקבל","התשובות שתקבלי"],["מי שבא להשתפר","מי שבא להשתפר"],["⬆ עלית רמה!","⬆ עלית רמה!"],["איזה לוחם אתה", "איזו לוחמת את"], ["אני מגיע לבד", "אני מגיעה לבד"], ["אני לא מכיר", "אני לא מכירה"], ["אני אהיה הכי חלש", "אני אהיה הכי חלשה"], ["אני יכול", "אני יכולה"], ["אני לא יודע", "אני לא יודעת"], ["אני מוכן", "אני מוכנה"], ["אני צריך", "אני צריכה"], ["עוד לא. רק מסתכל", "עוד לא. רק מסתכלת"], ["מתאמן בארץ", "מתאמנת בארץ"], ["מחפש משהו אחר", "מחפשת משהו אחר"], ["אתה כבר מתאמן. ומרגיש", "את כבר מתאמנת. ומרגישה"], ["ובכל זאת אתה פה", "ובכל זאת את פה"], ["מאיפה אתה יוצא", "מאיפה את יוצאת"], ["אתה יוצא מהחדר", "את יוצאת מהחדר"], ["אתה כבר יודע", "את כבר יודעת"], ["אתה יודע גם מה אתה בא", "את יודעת גם מה את באה"], ["אתה לא היחיד", "את לא היחידה"], ["אתה לא טס לבד", "את לא טסה לבד"], ["מה שאתה צריך", "מה שאת צריכה"], ["מה שאתה אוהב", "מה שאת אוהבת"], ["ספר לי מה עובר עליך", "ספרי לי מה עובר עלייך"], ["על מה אתה משלם", "על מה את משלמת"], ["מה אתה אומר?", "מה את אומרת?"], ["תבחר, ואני", "תבחרי, ואני"], ["בחר אחת.", "בחרי אחת."], ["מה תקבל", "מה תקבלי"], ["מה תיתן", "מה תיתני"], ["אם תשמור, בפעם הבאה שתיכנס", "אם תשמרי, בפעם הבאה שתיכנסי"], ["תמשיך מאותה", "תמשיכי מאותה"], ["שמור את ההעדפות", "שמרי את ההעדפות"], ["הלוחם שלך התפתח", "הלוחמת שלך התפתחה"], ["הלוחם שלך כמעט מלא", "הלוחמת שלך כמעט מלאה"], ["הלוחם שלך", "הלוחמת שלך"], ["מישהו כמוך יכול להיכנס", "מישהי כמוך יכולה להיכנס"], ["רק אתה, הקבוצה", "רק את, הקבוצה"], ["מתחיל מאפס", "מתחילה מאפס"], ["אוהב שקט", "אוהבת שקט"], ["יוצא לראות", "יוצאת לראות"], ["שומר על פציעה", "שומרת על פציעה"], ["צריך להיכנס לכושר", "צריכה להיכנס לכושר"], ["מה תקבלי: לינק", "מה תקבלי: לינק"], ["איך הגוף שלך מרגיש", "איך הגוף שלך מרגיש"], ["עד הערב הראשון כבר יש לך", "עד הערב הראשון כבר יש לך"], ["בא לך", "בא לך"], ["לא צריך להגיע בכושר", "לא צריכה להגיע בכושר"], ["אז בוא נשתמש", "אז בואי נשתמש"], ["ומה הכי חשוב לך", "ומה הכי חשוב לך"], ["יאללה, אני מוכנה", "יאללה, אני מוכנה"], ["לפני הצעד הראשון", "לפני הצעד הראשון"], ["את שני הצדדים כבר ראית", "את שני הצדדים כבר ראית"], ["עוצר אותך", "עוצר אותך"], ["אני כבר רוצה להירשם", "אני כבר רוצה להירשם"], ["ספר לי", "ספרי לי"], ["הבנתי. מה הלאה?", "הבנתי. מה הלאה?"]].filter(x=>x[0]!==x[1]);
 function genderize(root){if(S.who!=='f'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.proof,.video,.jreel,cite,.tl-q')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
  let n;while(n=w.nextNode()){let v=n.nodeValue,o=v;for(const [m,f,re] of FEMRE){v=v.replace(re,f)}if(v!==o)n.nodeValue=v}}
 const FEMRE=FEM.map(([m,f])=>[m,f,new RegExp('(?<![\\u05d0-\\u05ea])'+m.replace(/[.?*+^$()|[\]\\]/g,'\\$&')+'(?![\\u05d0-\\u05ea])','g')]);
@@ -413,17 +443,19 @@ const FEM_VOICES=/משי|לימור|אולגה|ריף|אסנת/;function femFirs
 function gAll(){femFirst();['stage','stages','meBody','half'].forEach(id=>genderize(document.getElementById(id)));genderize(document.querySelector('.me-card'))}
 
 // ---------- ניווט ----------
-function pickPath(p){S.path=p;S.asked={};if(!st.paths.includes(p))st.paths.push(p);saveStats();go('s1')}
+function pickPath(p){if(S.path!==p){S.goal=S.fit=S.eve=null;S.seen={t:0,h:0}}S.path=p;S.guess=0;S.asked={};if(!st.paths.includes(p))st.paths.push(p);saveStats();go('s1')}
 function go(id,noPush){if(!noPush&&cur!==id)hist.push(cur);cur=id;render()}
 function back(){if(!hist.length)return;st.backs++;saveStats();cur=hist.pop();render()}
 function jumpStage(i){const first=['s1','s2','s3','s4','s5','s6'][i];if(i>reached)return;st.jumps++;saveStats();go(first)}
 let reached=0;function maxStage(){return reached+1}
 function side(id){const e=document.getElementById(id);if(e)e.classList.toggle('on')}
 function render(){
+  const need={s4:['goal','s3'],s4b:['goal','s3'],ta:['fit','tq'],ha:['eve','hq']}[cur];
+  if(cur!=='gate'&&!S.path)cur='gate';else if(need&&!S[need[0]])cur=need[1];
   const sc=SC[cur];reached=Math.max(reached,sc.stage);
-  const btns=(sc.btns?sc.btns():[]).map((b,i)=>`<button class="choice${b.p?' primary':''}${b.rec?' isrec':''}${b.bg?' photo':''}" data-i="${i}"${b.bg?` style="--bg:url(img/${S.who==='f'&&FIMG.has(b.bg)?b.bg.replace('btn/','btn/f/'):b.bg});--pos:${(POS[b.bg]||'center')}"`:''}>${b.rec?'<span class="rec">מומלץ בשבילך</span>':''}${b.t}${b.s?`<small>${b.s}</small>`:''}<span class="arrow">←</span></button>`).join('');
+  const list0=sc.btns?sc.btns():[];const btns=list0.map((b,i)=>`<button class="choice${b.p?' primary':''}${b.rec?' isrec':''}${b.bg?' photo':''}" data-i="${i}"${b.bg?` style="--bg:url(img/${S.who==='f'&&FIMG.has(b.bg)?b.bg.replace('btn/','btn/f/'):b.bg});--pos:${(POS[b.bg]||'center')}"`:''}>${b.rec?'<span class="rec">מומלץ בשבילך</span>':''}${b.t}${b.s?`<small>${b.s}</small>`:''}<span class="arrow">←</span></button>`).join('');
   const bg=sc.bg?`<div class="bg"><img src="img/${sc.bg()}" alt=""></div>`:'';
-  document.getElementById('stage').innerHTML=`<section class="scene on">${bg}<div class="inner">${sc.render()}${btns?compHTML()+`<div class="choices">${btns}</div>`:''}${sc.extra?sc.extra():''}${sc.save?SAVE:''}<div class="side" id="demo">במוקאפ הכפתור הזה עוד לא מחובר.</div></div></section>`;
+  document.getElementById('stage').innerHTML=`<section class="scene on">${bg}<div class="inner">${sc.render()}${btns?compHTML()+`<div class="choices">${btns}</div>`:''}${sc.extra?sc.extra():''}${sc.stage===3&&!list0.some(b=>b.go==='s6')?SHORT:''}${sc.save?SAVE:''}</div></section>`;
   const wb=document.querySelector('#stage .whybox'), ch=document.querySelector('#stage .choices'); if(wb&&ch) ch.after(wb);
   const list=sc.btns?sc.btns():[];document.querySelectorAll('#stage .choices .choice').forEach(el=>el.onclick=()=>{const c=document.querySelector('#stage .comp');if(c)c.classList.add('go');const b=list[+el.dataset.i];typeof b.go==='function'?b.go():go(b.go)});
   // שלבים
